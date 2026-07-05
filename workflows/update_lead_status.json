@@ -1,0 +1,27 @@
+{
+  "workflow": "update_lead_status",
+  "trigger": "change",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Leads",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      },
+      "fields": {
+        "status": "{{row.status}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Lead status updated!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

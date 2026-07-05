@@ -1,0 +1,103 @@
+<%- include('partials/header', { title: 'Live Chat & Human Takeover Console', activePage: 'livechat' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <div class="card-title">Monitor Conversations & Take Control</div>
+  <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: -1rem;">
+    Observe customer chats in real time. Pause AI triggers dynamically to text the customer manually as a support agent, or toggle chat modes.
+  </p>
+</div>
+
+<div class="chat-interface">
+  <!-- Conversations Contacts List -->
+  <div class="chat-sidebar">
+    <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Active Conversations</div>
+    <ul class="chat-list">
+      <% if (sessions.length === 0) { %>
+        <li style="padding: 1rem; font-size: 0.85rem; color: var(--text-muted); text-align: center;">No active chats found.</li>
+      <% } else { %>
+        <% sessions.forEach(s => { %>
+          <li class="chat-list-item <%= s.customer_phone === selectedPhone ? 'active' : '' %>">
+            <a href="/livechat?phone=<%= s.customer_phone %>">
+              <strong style="font-size: 0.85rem;"><%= s.customer_name %></strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);"><%= s.customer_phone %></div>
+            </a>
+          </li>
+        <% }) %>
+      <% } %>
+    </ul>
+  </div>
+
+  <!-- Chat History and Takeover Controls -->
+  <div class="chat-body">
+    <% if (selectedPhone) { %>
+      <!-- Topbar: Takeover status & modes -->
+      <div class="chat-header" style="background-color: #fafafa; border-bottom: 1px solid var(--border-color);">
+        <div>
+          <strong style="font-size: 0.95rem;"><%= chatSession ? chatSession.customer_name : 'Customer Contact' %></strong>
+          <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 0.5rem;"><%= selectedPhone %></span>
+        </div>
+        
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <!-- Chat Mode Form -->
+          <form action="/livechat/change-mode" method="POST" style="display: flex; align-items: center; gap: 0.25rem;">
+            <input type="hidden" name="customer_phone" value="<%= selectedPhone %>">
+            <label style="font-size: 0.8rem; font-weight: 600;">Mode:</label>
+            <select name="mode" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;" onchange="this.form.submit()">
+              <option value="ai_only" <%= chatSession && chatSession.mode === 'ai_only' ? 'selected' : '' %>>AI Only</option>
+              <option value="hybrid" <%= chatSession && chatSession.mode === 'hybrid' ? 'selected' : '' %>>Hybrid</option>
+              <option value="human_only" <%= chatSession && chatSession.mode === 'human_only' ? 'selected' : '' %>>Human Only</option>
+            </select>
+          </form>
+
+          <!-- Toggle Pause AI Form -->
+          <form action="/livechat/toggle-ai" method="POST">
+            <input type="hidden" name="customer_phone" value="<%= selectedPhone %>">
+            <input type="hidden" name="is_ai_paused" value="<%= chatSession && chatSession.is_ai_paused ? '0' : '1' %>">
+            <% if (chatSession && chatSession.is_ai_paused) { %>
+              <button type="submit" class="btn btn-success" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">Resume AI</button>
+            <% } else { %>
+              <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.75rem; color: var(--danger);">Pause AI</button>
+            <% } %>
+          </form>
+        </div>
+      </div>
+
+      <!-- Scrollable Message Bubble Area -->
+      <div class="chat-messages" id="liveMessagesContainer">
+        <% messages.forEach(msg => { %>
+          <div class="message-bubble <%= msg.message_from %>">
+            <div><%= msg.message_text %></div>
+            <div class="message-meta">
+              <%= new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+              <% if (msg.message_from === 'agent' && msg.is_ai_response) { %> &bull; <span style="color: var(--primary);">AI</span><% } %>
+              <% if (msg.message_from === 'human') { %> &bull; <span style="color: var(--text-white);">Agent</span><% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <script>
+        const liveChatBox = document.getElementById('liveMessagesContainer');
+        if (liveChatBox) liveChatBox.scrollTop = liveChatBox.scrollHeight;
+      </script>
+
+      <!-- Message input to reply -->
+      <div class="chat-footer">
+        <form action="/livechat/reply" method="POST" style="display: flex; width: 100%; gap: 0.5rem;">
+          <input type="hidden" name="customer_phone" value="<%= selectedPhone %>">
+          <input type="hidden" name="customer_name" value="<%= chatSession ? chatSession.customer_name : 'Customer Contact' %>">
+          <input type="text" name="message_text" class="form-control" placeholder="Type a message to send as a human agent..." required style="flex-grow: 1;">
+          <button type="submit" class="btn btn-primary" style="padding: 0 1.5rem;">Reply</button>
+        </form>
+      </div>
+    <% } else { %>
+      <div style="margin: auto; text-align: center; color: var(--text-light); padding: 2rem;">
+        <h4>Select a Chat Stream</h4>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Select an active user session from the sidebar to view chat history and start human takeover.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

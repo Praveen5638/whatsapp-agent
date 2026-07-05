@@ -1,0 +1,33 @@
+{
+  "workflow": "update_profile",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Users",
+      "conditions": {
+        "id": "{{session.user_id}}"
+      },
+      "fields": {
+        "name": "{{components.profile_name_input.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "update_session",
+      "session_data": {
+        "name": "{{components.profile_name_input.value}}"
+      }
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Profile updated successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "page": "Appointments Manager",
+  "route": "/bookings",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_bookings_stats",
+      "action": "query_database",
+      "query": "SELECT COUNT(*) as total, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) as pending_count, SUM(CASE WHEN status='confirmed' THEN 1 ELSE 0 END) as confirmed_count, SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) as completed_count FROM Bookings WHERE business_id = {{session.business_id}}",
+      "output_alias": "bookings_stats"
+    },
+    {
+      "id": "load_leads_dropdown",
+      "action": "query_database",
+      "query": "SELECT id as value, COALESCE(name, phone) as label FROM Leads WHERE business_id = {{session.business_id}}",
+      "output_alias": "leads_dropdown"
+    },
+    {
+      "id": "load_bookings_list",
+      "action": "query_database",
+      "query": "SELECT * FROM Bookings WHERE business_id = {{session.business_id}} AND ('{{filters.booking_status_filter || 'all'}}' = 'all' OR status = '{{filters.booking_status_filter}}') ORDER BY booking_date DESC, booking_time DESC",
+      "output_alias": "bookings_list"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section_a_stats",
+      "type": "stats_grid",
+      "title": "Booking Statistics",
+      "items": [
+        { "id": "total_bookings", "label": "Total Bookings", "value": "{{bookings_stats.total || 0}}" },
+        { "id": "pending_bookings", "label": "Pending", "value": "{{bookings_stats.pending_count || 0}}" },
+        { "id": "confirmed_bookings", "label": "Confirmed", "value": "{{bookings_stats.confirmed_count || 0}}" },
+        { "id": "completed_bookings", "label": "Completed", "value": "{{bookings_stats.completed_count || 0}}" }
+      ]
+    },
+    {
+      "id": "section_b_form",
+      "type": "form",
+      "title": "Schedule Appointment",
+      "components": [
+        { "id": "customer_name_input", "type": "input", "label": "Customer Name", "placeholder": "Enter customer name", "required": true },
+        { "id": "customer_phone_input", "type": "input", "label": "Customer Phone Number", "placeholder": "e.g., +1234567890", "required": true },
+        { "id": "customer_email_input", "type": "input", "label": "Customer Email (Optional)", "placeholder": "e.g., customer@example.com" },
+        {
+          "id": "booking_type_input",
+          "type": "select",
+          "label": "Meeting / Booking Type",
+          "required": true,
+          "options": [
+            { "label": "Phone Call", "value": "phone_call" },
+            { "label": "Google Meet", "value": "google_meet" },
+            { "label": "Zoom Meeting", "value": "zoom" },
+            { "label": "In-Person Meeting", "value": "in_person" },
+            { "label": "Product Demo", "value": "demo" },
+            { "label": "Site Visit", "value": "site_visit" }
+          ]
+        },
+        { "id": "booking_date_input", "type": "input_date", "label": "Booking Date", "required": true },
+        { "id": "booking_time_input", "type": "input_time", "label": "Booking Time", "placeholder": "e.g., 10:30 AM", "required": true },
+        { "id": "notes_input", "type": "textarea", "label": "Meeting Notes", "placeholder": "Agenda, location, or additional instructions..." },
+        {
+          "id": "lead_id_input",
+          "type": "select",
+          "label": "Associate with CRM Lead (Optional)",
+          "options": "{{leads_dropdown}}"
+        },
+        {
+          "id": "schedule_btn",
+          "type": "submit_button",
+          "label": "Schedule Appointment",
+          "action": "trigger_workflow",
+          "workflow_id": "add_booking"
+        }
+      ]
+    },
+    {
+      "id": "section_c_table",
+      "type": "table_view",
+      "title": "Appointments Ledger",
+      "datasource": "{{bookings_list}}",
+      "filters": [
+        {
+          "id": "booking_status_filter",
+          "type": "select",
+          "label": "Filter by Booking Status",
+          "default_value": "all",
+          "options": [
+            { "label": "All Bookings", "value": "all" },
+            { "label": "Pending", "value": "pending" },
+            { "label": "Confirmed", "value": "confirmed" },
+            { "label": "Cancelled", "value": "cancelled" },
+            { "label": "Completed", "value": "completed" }
+          ],
+          "action": "refresh_data"
+        }
+      ],
+      "columns": [
+        { "key": "customer_name", "label": "Customer Name" },
+        { "key": "customer_phone", "label": "Phone Number" },
+        { "key": "booking_type", "label": "Type", "format": "uppercase" },
+        { "key": "booking_date", "label": "Date", "format": "date" },
+        { "key": "booking_time", "label": "Time" },
+        {
+          "key": "status",
+          "label": "Status",
+          "format": "select",
+          "options": [
+            { "label": "Pending", "value": "pending" },
+            { "label": "Confirmed", "value": "confirmed" },
+            { "label": "Cancelled", "value": "cancelled" },
+            { "label": "Completed", "value": "completed" }
+          ],
+          "workflow_id": "update_booking_status"
+        }
+      ],
+      "row_actions": [
+        {
+          "id": "delete_booking",
+          "label": "Delete",
+          "action": "trigger_workflow",
+          "workflow_id": "delete_booking"
+        }
+      ]
+    }
+  ]
+}

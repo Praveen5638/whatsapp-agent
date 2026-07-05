@@ -1,0 +1,37 @@
+{
+  "workflow": "session_manager",
+  "features": {
+    "session_store": {
+      "user_id": "Integer",
+      "name": "Text",
+      "email": "Email",
+      "role": "Text",
+      "business_id": "Integer"
+    },
+    "protection": {
+      "protected_routes": [
+        "/onboarding",
+        "/dashboard",
+        "/admin"
+      ],
+      "on_unauthorized": {
+        "action": "redirect",
+        "target": "/login"
+      }
+    },
+    "logout_workflow": {
+      "trigger": "click",
+      "steps": [
+        {
+          "step": 1,
+          "action": "clear_session"
+        },
+        {
+          "step": 2,
+          "action": "redirect",
+          "target": "/login"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "workflow": "update_analytics",
+  "trigger": "event",
+  "parameters": {
+    "business_id": "Integer",
+    "event_type": "Text",
+    "customer_phone": "Text",
+    "customer_name": "Text"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "Analytics",
+      "conditions": {
+        "business_id": "{{business_id}}",
+        "date": "CURRENT_DATE"
+      },
+      "output_alias": "today_analytics"
+    },
+    {
+      "step": 2,
+      "action": "conditional_branch",
+      "condition": "{{today_analytics}} != null",
+      "then": [
+        {
+          "action": "update_database",
+          "table": "Analytics",
+          "conditions": {
+            "id": "{{today_analytics.id}}"
+          },
+          "fields": {
+            "total_conversations": "total_conversations + ({{event_type}} === 'conversation' ? 1 : 0)",
+            "total_leads": "total_leads + ({{event_type}} === 'lead' ? 1 : 0)",
+            "total_bookings": "total_bookings + ({{event_type}} === 'booking' ? 1 : 0)"
+          }
+        }
+      ],
+      "else": [
+        {
+          "action": "insert_database",
+          "table": "Analytics",
+          "fields": {
+            "business_id": "{{business_id}}",
+            "date": "CURRENT_DATE",
+            "total_conversations": "{{event_type}} === 'conversation' ? 1 : 0",
+            "total_leads": "{{event_type}} === 'lead' ? 1 : 0",
+            "total_bookings": "{{event_type}} === 'booking' ? 1 : 0",
+            "converted_leads": 0,
+            "ai_responses": 0,
+            "human_responses": 0,
+            "avg_response_time_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "action": "conditional_branch",
+      "condition": "{{event_type}} === 'conversation'",
+      "then": [
+        {
+          "action": "query_database",
+          "table": "Subscriptions",
+          "conditions": {
+            "business_id": "{{business_id}}",
+            "status": "active"
+          },
+          "output_alias": "active_sub"
+        },
+        {
+          "action": "update_database",
+          "table": "Subscriptions",
+          "conditions": {
+            "id": "{{active_sub.id}}"
+          },
+          "fields": {
+            "conversations_used": "conversations_used + 1"
+          }
+        },
+        {
+          "action": "evaluate_expression",
+          "expression": "({{active_sub.conversations_used}} + 1) >= {{active_sub.conversation_limit}}",
+          "output_alias": "limit_reached"
+        },
+        {
+          "action": "conditional_branch",
+          "condition": "{{limit_reached}} == true",
+          "then": [
+            {
+              "action": "insert_database",
+              "table": "Conversations",
+              "fields": {
+                "business_id": "{{business_id}}",
+                "customer_phone": "{{customer_phone}}",
+                "customer_name": "{{customer_name}}",
+                "message_from": "agent",
+                "message_text": "You have reached your plan limit. Please upgrade to continue.",
+                "message_type": "text",
+                "is_ai_response": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

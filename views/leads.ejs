@@ -1,0 +1,228 @@
+<%- include('partials/header', { title: 'Leads & CRM Board', activePage: 'leads' }) %>
+<%- include('partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Monitor contacts crawled by your WhatsApp AI chatbot. Track status progression from initial enquiries to converted bookings or customers.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('addLeadModal')">+ Add Manual Lead</button>
+</div>
+
+<!-- Simple Kanban board rendering -->
+<div class="card">
+  <div class="card-title">CRM Pipeline Board</div>
+  <div class="crm-board">
+    <!-- NEW -->
+    <div class="crm-col">
+      <div class="crm-col-header">
+        <span>New Enquiries</span>
+        <span class="badge badge-status-new"><%= leads.filter(l => l.status === 'new').length %></span>
+      </div>
+      <% leads.filter(l => l.status === 'new').forEach(lead => { %>
+        <div class="crm-card">
+          <div class="crm-card-name"><%= lead.name || 'Anonymous' %></div>
+          <div class="crm-card-detail">📞 <%= lead.phone %></div>
+          <% if (lead.requirements) { %><div class="crm-card-detail" style="font-style:italic;">"<%= lead.requirements %>"</div><% } %>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <button class="btn btn-secondary" style="padding: 0.2rem 0.4rem; font-size: 0.7rem;" onclick="changeLeadStatus('<%= lead.id %>', '<%= lead.status %>')">Move</button>
+            <form action="/leads/delete" method="POST" onsubmit="return confirm('Delete lead?')" style="display:inline;">
+              <input type="hidden" name="lead_id" value="<%= lead.id %>">
+              <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.75rem;">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- CONTACTED -->
+    <div class="crm-col">
+      <div class="crm-col-header">
+        <span>Contacted</span>
+        <span class="badge badge-status-contacted"><%= leads.filter(l => l.status === 'contacted').length %></span>
+      </div>
+      <% leads.filter(l => l.status === 'contacted').forEach(lead => { %>
+        <div class="crm-card">
+          <div class="crm-card-name"><%= lead.name || 'Anonymous' %></div>
+          <div class="crm-card-detail">📞 <%= lead.phone %></div>
+          <% if (lead.city) { %><div class="crm-card-detail">City: <%= lead.city %></div><% } %>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <button class="btn btn-secondary" style="padding: 0.2rem 0.4rem; font-size: 0.7rem;" onclick="changeLeadStatus('<%= lead.id %>', '<%= lead.status %>')">Move</button>
+            <form action="/leads/delete" method="POST" onsubmit="return confirm('Delete lead?')" style="display:inline;">
+              <input type="hidden" name="lead_id" value="<%= lead.id %>">
+              <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.75rem;">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- QUALIFIED -->
+    <div class="crm-col">
+      <div class="crm-col-header">
+        <span>Qualified</span>
+        <span class="badge badge-status-qualified"><%= leads.filter(l => l.status === 'qualified').length %></span>
+      </div>
+      <% leads.filter(l => l.status === 'qualified').forEach(lead => { %>
+        <div class="crm-card">
+          <div class="crm-card-name"><%= lead.name || 'Anonymous' %></div>
+          <div class="crm-card-detail">📞 <%= lead.phone %></div>
+          <% if (lead.budget) { %><div class="crm-card-detail">Budget: <%= lead.budget %></div><% } %>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <button class="btn btn-secondary" style="padding: 0.2rem 0.4rem; font-size: 0.7rem;" onclick="changeLeadStatus('<%= lead.id %>', '<%= lead.status %>')">Move</button>
+            <form action="/leads/delete" method="POST" onsubmit="return confirm('Delete lead?')" style="display:inline;">
+              <input type="hidden" name="lead_id" value="<%= lead.id %>">
+              <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.75rem;">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- CONVERTED -->
+    <div class="crm-col">
+      <div class="crm-col-header">
+        <span>Converted</span>
+        <span class="badge badge-status-converted"><%= leads.filter(l => l.status === 'converted').length %></span>
+      </div>
+      <% leads.filter(l => l.status === 'converted').forEach(lead => { %>
+        <div class="crm-card" style="border: 1px solid rgba(16, 185, 129, 0.3);">
+          <div class="crm-card-name" style="color: var(--success-hover);"><%= lead.name || 'Anonymous' %></div>
+          <div class="crm-card-detail">📞 <%= lead.phone %></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <button class="btn btn-secondary" style="padding: 0.2rem 0.4rem; font-size: 0.7rem;" onclick="changeLeadStatus('<%= lead.id %>', '<%= lead.status %>')">Move</button>
+            <form action="/leads/delete" method="POST" onsubmit="return confirm('Delete lead?')" style="display:inline;">
+              <input type="hidden" name="lead_id" value="<%= lead.id %>">
+              <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.75rem;">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- LOST -->
+    <div class="crm-col">
+      <div class="crm-col-header">
+        <span>Lost</span>
+        <span class="badge badge-status-lost"><%= leads.filter(l => l.status === 'lost').length %></span>
+      </div>
+      <% leads.filter(l => l.status === 'lost').forEach(lead => { %>
+        <div class="crm-card" style="background-color: #fafafa; border: 1px solid rgba(239, 68, 68, 0.1);">
+          <div class="crm-card-name" style="color: var(--text-muted); text-decoration: line-through;"><%= lead.name || 'Anonymous' %></div>
+          <div class="crm-card-detail">📞 <%= lead.phone %></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <button class="btn btn-secondary" style="padding: 0.2rem 0.4rem; font-size: 0.7rem;" onclick="changeLeadStatus('<%= lead.id %>', '<%= lead.status %>')">Move</button>
+            <form action="/leads/delete" method="POST" onsubmit="return confirm('Delete lead?')" style="display:inline;">
+              <input type="hidden" name="lead_id" value="<%= lead.id %>">
+              <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.75rem;">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Manual Lead -->
+<div class="modal-overlay" id="addLeadModal">
+  <div class="modal" style="max-width: 550px;">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Register Manual CRM Lead</h3>
+      <button class="btn" onclick="closeModal('addLeadModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/leads/add" method="POST">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Contact Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Alice" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="phone" class="form-control" placeholder="+91 99999..." required>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="alice@gmail.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" name="city" class="form-control" placeholder="Mumbai">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Budget / Plan Price</label>
+            <input type="text" name="budget" class="form-control" placeholder="e.g. 50k - 10k">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Trigger Condition</label>
+            <select name="trigger_type" class="form-control">
+              <option value="enquiry">General Enquiry</option>
+              <option value="booking">Meeting Booking</option>
+              <option value="keyword">Keyword Capture</option>
+              <option value="order">Product Order</option>
+              <option value="demo">Demo Request</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Requirements / Message Context</label>
+          <textarea name="requirements" class="form-control" rows="2" placeholder="e.g. Enquired about deluxe packages pricing."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Initial Status</label>
+          <select name="status" class="form-control">
+            <option value="new">New Enquiry</option>
+            <option value="contacted">Contacted</option>
+            <option value="qualified">Qualified</option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addLeadModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Lead</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Update Lead Status -->
+<div class="modal-overlay" id="updateLeadStatusModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Move Lead Stage</h3>
+      <button class="btn" onclick="closeModal('updateLeadStatusModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/leads/update-status" method="POST">
+      <input type="hidden" name="lead_id" id="status_lead_id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Select Pipeline Stage</label>
+          <select name="status" id="status_lead_select" class="form-control">
+            <option value="new">New Enquiry</option>
+            <option value="contacted">Contacted</option>
+            <option value="qualified">Qualified</option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('updateLeadStatusModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Stage</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

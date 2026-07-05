@@ -1,0 +1,24 @@
+{
+  "workflow": "delete_product",
+  "trigger": "click",
+  "steps": [
+    {
+      "step": 1,
+      "action": "delete_database",
+      "table": "Products",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Product removed successfully!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

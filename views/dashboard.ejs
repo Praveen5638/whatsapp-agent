@@ -1,0 +1,100 @@
+<%- include('partials/header', { title: 'Workspace Dashboard', activePage: 'dashboard' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="grid-stats">
+  <div class="card-stat">
+    <div class="card-stat-title">Conversations Logged</div>
+    <div class="card-stat-value"><%= stats.totalConversations %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">CRM Leads Collected</div>
+    <div class="card-stat-value"><%= stats.totalLeads %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">Meetings Booked</div>
+    <div class="card-stat-value"><%= stats.totalBookings %></div>
+  </div>
+</div>
+
+<div class="grid-2col">
+  <!-- Widget 1: AI Assistant Config Status -->
+  <div class="card">
+    <div class="card-title">AI Assistant Profile</div>
+    <% if (agent) { %>
+      <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.25rem;"><%= agent.agent_name %></h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Goal: <strong style="text-transform: capitalize;"><%= agent.agent_goal.replace('_', ' ') %></strong> &bull; Style: <strong style="text-transform: capitalize;"><%= agent.response_style %></strong>
+        </p>
+      </div>
+      <div style="font-size: 0.9rem; margin-bottom: 1.5rem; background-color: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        <strong>Instructions summary:</strong><br>
+        <span style="color: var(--text-muted); font-style: italic;"><%= agent.system_prompt ? agent.system_prompt : 'No custom instructions defined yet.' %></span>
+      </div>
+      <a href="/agent-config" class="btn btn-primary">Edit AI Assistant</a>
+    <% } else { %>
+      <div style="margin-bottom: 1.5rem; text-align: center; color: var(--text-muted); padding: 1rem;">
+        No active AI Agent configured yet. Set up one now to start replying to customers.
+      </div>
+      <a href="/agent-config" class="btn btn-primary" style="width: 100%;">Create AI Agent Profile</a>
+    <% } %>
+  </div>
+
+  <!-- Widget 2: WhatsApp Connection Details -->
+  <div class="card">
+    <div class="card-title">WhatsApp Connection Status</div>
+    <% if (whatsapp && whatsapp.is_connected) { %>
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background-color: var(--success-light); border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; color: var(--success);">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+          <h3 style="margin-bottom: 0.25rem;">Active Connection</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Phone Number: <strong><%= whatsapp.phone_number %></strong></p>
+        </div>
+      </div>
+      <div style="font-size: 0.85rem; margin-bottom: 1.5rem; background-color: #fafafa; padding: 0.75rem; border-radius: var(--radius-sm); word-break: break-all;">
+        <strong>Webhook Target URL:</strong><br>
+        <code><%= whatsapp.webhook_url %></code>
+      </div>
+      <a href="/whatsapp-connect" class="btn btn-secondary">Connection Settings</a>
+    <% } else { %>
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background-color: var(--danger-light); border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; color: var(--danger);">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <div>
+          <h3 style="margin-bottom: 0.25rem;">Not Connected</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Add WhatsApp credentials to start routing messages.</p>
+        </div>
+      </div>
+      <a href="/whatsapp-connect" class="btn btn-primary" style="width: 100%;">Connect WhatsApp Business</a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Plan usage tracking section -->
+<% if (sub) { %>
+  <div class="card" style="margin-top: 2rem;">
+    <div class="card-title">Subscription & Usage Limits</div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+      <div>
+        Current Plan: <span class="badge badge-<%= sub.plan_name %>" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;"><%= sub.plan_name %></span>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted);">
+        Conversations: <strong><%= sub.conversations_used %></strong> / <%= sub.conversation_limit %>
+      </div>
+    </div>
+    
+    <div class="progress-bar-container" style="height: 14px;">
+      <div class="progress-bar-fill" style="width: <%= Math.min(100, (sub.conversations_used / sub.conversation_limit) * 100) %>%"></div>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Valid Until: <%= new Date(sub.end_date).toLocaleDateString() %></span>
+      <a href="/settings" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.8rem;">Change Plan</a>
+    </div>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

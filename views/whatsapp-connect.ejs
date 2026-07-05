@@ -1,0 +1,48 @@
+<%- include('partials/header', { title: 'WhatsApp Connection Settings', activePage: 'whatsapp-connect' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-title">Link your WhatsApp Business Number</div>
+
+  <div style="display: flex; gap: 1.5rem; background-color: var(--primary-light); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid rgba(59, 130, 246, 0.1); margin-bottom: 2rem;">
+    <div style="font-size: 2rem; line-height: 1;">📱</div>
+    <div style="font-size: 0.9rem; color: #1e3a8a;">
+      <strong>How to connect:</strong> Enter your WhatsApp Business Phone number and the Meta System Access Token generated from your Meta Developers portal. The system will automatically construct your unique webhook endpoint. Copy the URL below into your Meta Application settings under Webhooks.
+    </div>
+  </div>
+
+  <form action="/whatsapp/connect" method="POST">
+    <div class="form-group">
+      <label class="form-label">WhatsApp Phone Number</label>
+      <input type="text" name="phone_number" class="form-control" placeholder="e.g. +91 98765 43210" value="<%= whatsapp ? whatsapp.phone_number : '' %>" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Meta API Permanent Access Token</label>
+      <input type="password" name="whatsapp_api_token" class="form-control" placeholder="EAAb..." value="<%= whatsapp ? whatsapp.whatsapp_api_token : '' %>" required>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Ensure this token has <code>whatsapp_business_messaging</code> and <code>whatsapp_business_management</code> scopes.</p>
+    </div>
+
+    <% if (whatsapp && whatsapp.is_connected) { %>
+      <div class="form-group">
+        <label class="form-label">Generated Webhook URL (Read Only)</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input type="text" class="form-control" style="background-color: #f1f5f9; color: var(--text-muted);" value="<%= whatsapp.webhook_url %>" readonly id="webhookUrlInput">
+          <button type="button" class="btn btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('webhookUrlInput').value); alert('Copied to clipboard!')" style="padding: 0 1.25rem;">Copy</button>
+        </div>
+      </div>
+      
+      <div style="font-size: 0.85rem; color: var(--success-hover); font-weight: 600; margin: 1rem 0; display: flex; align-items: center; gap: 0.25rem;">
+        <span style="font-size: 1.2rem;">●</span> WhatsApp status: Connected (Verified at: <%= new Date(whatsapp.connected_at).toLocaleString() %>)
+      </div>
+    <% } else { %>
+      <div style="font-size: 0.85rem; color: var(--danger); font-weight: 600; margin: 1rem 0; display: flex; align-items: center; gap: 0.25rem;">
+        <span style="font-size: 1.2rem;">●</span> WhatsApp status: Disconnected / Pending setup
+      </div>
+    <% } %>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Update WhatsApp Credentials</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

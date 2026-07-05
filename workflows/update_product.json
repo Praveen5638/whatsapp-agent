@@ -1,0 +1,32 @@
+{
+  "workflow": "update_product",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Products",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      },
+      "fields": {
+        "product_name": "{{components.edit_product_name.value}}",
+        "description": "{{components.edit_description.value}}",
+        "price": "{{components.edit_price.value}}",
+        "category": "{{components.edit_category.value}}",
+        "image_url": "{{components.edit_image_url.value}}",
+        "availability": "{{components.edit_availability.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Product updated successfully!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "workflow": "save_agent_config",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "AI_Agents",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "existing_agent"
+    },
+    {
+      "step": 2,
+      "action": "conditional_branch",
+      "condition": "{{existing_agent}} != null",
+      "then": [
+        {
+          "action": "update_database",
+          "table": "AI_Agents",
+          "conditions": {
+            "business_id": "{{session.business_id}}"
+          },
+          "fields": {
+            "agent_name": "{{components.agent_name_input.value}}",
+            "agent_goal": "{{components.agent_goal_input.value}}",
+            "response_style": "{{components.response_style_input.value}}",
+            "language": "{{components.language_input.value}}",
+            "emoji_enabled": "{{components.emoji_enabled_toggle.value}}",
+            "reply_length": "{{components.reply_length_input.value}}",
+            "system_prompt": "{{components.system_prompt_input.value}}"
+          }
+        }
+      ],
+      "else": [
+        {
+          "action": "insert_database",
+          "table": "AI_Agents",
+          "fields": {
+            "business_id": "{{session.business_id}}",
+            "agent_name": "{{components.agent_name_input.value}}",
+            "agent_goal": "{{components.agent_goal_input.value}}",
+            "response_style": "{{components.response_style_input.value}}",
+            "language": "{{components.language_input.value}}",
+            "emoji_enabled": "{{components.emoji_enabled_toggle.value}}",
+            "reply_length": "{{components.reply_length_input.value}}",
+            "system_prompt": "{{components.system_prompt_input.value}}",
+            "is_active": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Agent configuration saved!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

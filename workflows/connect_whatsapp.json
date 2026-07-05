@@ -1,0 +1,60 @@
+{
+  "workflow": "connect_whatsapp",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "WhatsApp_Config",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "existing_config"
+    },
+    {
+      "step": 2,
+      "action": "conditional_branch",
+      "condition": "{{existing_config}} != null",
+      "then": [
+        {
+          "action": "update_database",
+          "table": "WhatsApp_Config",
+          "conditions": {
+            "business_id": "{{session.business_id}}"
+          },
+          "fields": {
+            "phone_number": "{{components.phone_number_input.value}}",
+            "whatsapp_api_token": "{{components.whatsapp_api_token_input.value}}",
+            "webhook_url": "{{components.webhook_url_input.value}}",
+            "is_connected": true,
+            "connected_at": "CURRENT_TIMESTAMP"
+          }
+        }
+      ],
+      "else": [
+        {
+          "action": "insert_database",
+          "table": "WhatsApp_Config",
+          "fields": {
+            "business_id": "{{session.business_id}}",
+            "phone_number": "{{components.phone_number_input.value}}",
+            "whatsapp_api_token": "{{components.whatsapp_api_token_input.value}}",
+            "webhook_url": "{{components.webhook_url_input.value}}",
+            "is_connected": true,
+            "connected_at": "CURRENT_TIMESTAMP",
+            "is_verified": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "WhatsApp connected successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

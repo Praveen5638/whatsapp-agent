@@ -1,0 +1,174 @@
+{
+  "page": "Super Admin Panel",
+  "route": "/admin",
+  "auth_required": true,
+  "access_rules": {
+    "role": "super_admin",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/dashboard"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_global_stats",
+      "action": "query_database",
+      "query": "SELECT (SELECT COUNT(*) FROM Conversations) as total_convs, (SELECT COUNT(*) FROM Leads) as total_leads, (SELECT COUNT(*) FROM Bookings) as total_bookings",
+      "output_alias": "global_metrics"
+    },
+    {
+      "id": "load_revenue_by_plan",
+      "action": "query_database",
+      "query": "SELECT plan as plan_name, COUNT(*) as business_count FROM Businesses GROUP BY plan",
+      "output_alias": "revenue_by_plan"
+    },
+    {
+      "id": "load_active_business",
+      "action": "query_database",
+      "query": "SELECT B.business_name, COUNT(C.id) as conv_count FROM Conversations C JOIN Businesses B ON C.business_id = B.id GROUP BY C.business_id ORDER BY conv_count DESC LIMIT 1",
+      "output_alias": "active_biz"
+    }
+  ],
+  "layout": {
+    "top_nav": {
+      "title": "WA Agent Builder - Admin",
+      "items": [
+        {
+          "id": "logout_btn",
+          "type": "button",
+          "label": "Logout",
+          "icon": "logout",
+          "action": "trigger_workflow",
+          "workflow_id": "logout_workflow"
+        }
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "section_a_stats",
+      "type": "stats_grid",
+      "title": "Platform Overview",
+      "items": [
+        {
+          "id": "total_businesses",
+          "label": "Total Businesses",
+          "source": "count(Businesses)"
+        },
+        {
+          "id": "active_subscriptions",
+          "label": "Active Subscriptions",
+          "source": "count(Subscriptions WHERE status = 'active')"
+        },
+        {
+          "id": "total_users",
+          "label": "Total Users",
+          "source": "count(Users)"
+        }
+      ]
+    },
+    {
+      "id": "section_b_businesses",
+      "type": "table_view",
+      "title": "Registered Businesses",
+      "data_source": "query_database(SELECT business_name, business_type, plan, is_active, created_at FROM Businesses)",
+      "columns": [
+        { "key": "business_name", "label": "Business Name" },
+        { "key": "business_type", "label": "Type" },
+        { "key": "plan", "label": "Pricing Plan" },
+        { "key": "is_active", "label": "Status", "format": "badge", "options": { "true": "Active", "false": "Suspended" } },
+        { "key": "created_at", "label": "Registered Date", "format": "datetime" }
+      ],
+      "row_actions": [
+        {
+          "id": "view_details",
+          "label": "View Details",
+          "action": "trigger_workflow",
+          "workflow_id": "view_business_details_workflow"
+        },
+        {
+          "id": "edit_plan",
+          "label": "Edit Plan",
+          "action": "trigger_modal",
+          "modal_fields": [
+            {
+              "id": "plan_select",
+              "type": "select",
+              "label": "Plan",
+              "options": [
+                { "label": "Starter", "value": "starter" },
+                { "label": "Professional", "value": "professional" },
+                { "label": "Business", "value": "business" }
+              ]
+            }
+          ],
+          "workflow_id": "update_business_plan_workflow"
+        },
+        {
+          "id": "suspend_business",
+          "label": "Suspend",
+          "action": "trigger_workflow",
+          "workflow_id": "suspend_business_workflow"
+        }
+      ]
+    },
+    {
+      "id": "section_c_subscriptions",
+      "type": "table_view",
+      "title": "System Subscriptions",
+      "data_source": "query_database(SELECT B.business_name, S.plan_name, S.status, S.start_date, S.end_date, S.conversation_limit, S.conversations_used FROM Subscriptions S JOIN Businesses B ON S.business_id = B.id)",
+      "columns": [
+        { "key": "business_name", "label": "Business Name" },
+        { "key": "plan_name", "label": "Plan Name" },
+        { "key": "status", "label": "Status", "format": "badge", "options": { "active": "Active", "expired": "Expired", "cancelled": "Cancelled" } },
+        { "key": "start_date", "label": "Start Date", "format": "date" },
+        { "key": "end_date", "label": "End Date", "format": "date" },
+        { "key": "conversation_limit", "label": "Limit" },
+        { "key": "conversations_used", "label": "Used" }
+      ],
+      "row_actions": [
+        {
+          "id": "edit_subscription",
+          "label": "Edit",
+          "action": "trigger_modal",
+          "modal_fields": [
+            {
+              "id": "limit_input",
+              "type": "input_number",
+              "label": "Conversation Limit"
+            }
+          ],
+          "workflow_id": "update_subscription_limit_workflow"
+        },
+        {
+          "id": "cancel_subscription",
+          "label": "Cancel Subscription",
+          "action": "trigger_workflow",
+          "workflow_id": "cancel_subscription_workflow"
+        }
+      ]
+    },
+    {
+      "id": "section_d_platform_analytics",
+      "type": "platform_analytics_panel",
+      "title": "Platform Analytics",
+      "stats": [
+        { "label": "Global Conversations", "value": "{{global_metrics[0].total_convs || 0}}" },
+        { "label": "Global Leads", "value": "{{global_metrics[0].total_leads || 0}}" },
+        { "label": "Global Appointments", "value": "{{global_metrics[0].total_bookings || 0}}" }
+      ],
+      "most_active_business": {
+        "label": "Most Active Business",
+        "value": "{{active_biz[0].business_name}} ({{active_biz[0].conv_count}} messages)"
+      },
+      "revenue_grouped": {
+        "title": "Revenue by Subscription Plan",
+        "data": "{{revenue_by_plan}}",
+        "fields": {
+          "key": "plan_name",
+          "value": "business_count"
+        }
+      }
+    }
+  ]
+}

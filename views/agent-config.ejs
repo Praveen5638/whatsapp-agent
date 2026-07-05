@@ -1,0 +1,83 @@
+<%- include('partials/header', { title: 'AI Assistant Configuration', activePage: 'agent-config' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-title">Configure Chatbot Character & Persona</div>
+  
+  <form action="/agent-config/save" method="POST">
+    <div class="form-group">
+      <label class="form-label">Agent Name</label>
+      <input type="text" name="agent_name" class="form-control" placeholder="e.g. Sales Assistant" value="<%= agent ? agent.agent_name : '' %>" required>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Agent Primary Goal</label>
+        <select name="agent_goal" class="form-control" required>
+          <option value="generate_leads" <%= agent && agent.agent_goal === 'generate_leads' ? 'selected' : '' %>>Generate Leads</option>
+          <option value="close_sales" <%= agent && agent.agent_goal === 'close_sales' ? 'selected' : '' %>>Close Sales</option>
+          <option value="support_customers" <%= agent && agent.agent_goal === 'support_customers' ? 'selected' : '' %>>Support Customers</option>
+          <option value="book_meetings" <%= agent && agent.agent_goal === 'book_meetings' ? 'selected' : '' %>>Book Meetings</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Response Style (Tone)</label>
+        <select name="agent_style" class="form-control" id="response_style" required>
+          <!-- Using standard select name matches database -->
+          <option value="professional" <%= agent && agent.response_style === 'professional' ? 'selected' : '' %>>Professional</option>
+          <option value="friendly" <%= agent && agent.response_style === 'friendly' ? 'selected' : '' %>>Friendly</option>
+          <option value="formal" <%= agent && agent.response_style === 'formal' ? 'selected' : '' %>>Formal</option>
+          <option value="sales_focused" <%= agent && agent.response_style === 'sales_focused' ? 'selected' : '' %>>Sales Focused</option>
+          <option value="casual" <%= agent && agent.response_style === 'casual' ? 'selected' : '' %>>Casual</option>
+        </select>
+        <!-- Re-mapping name dynamically on submit to match server query params -->
+        <script>
+          document.querySelector('form').addEventListener('submit', () => {
+            document.getElementById('response_style').setAttribute('name', 'response_style');
+          });
+        </script>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Operating Language</label>
+        <select name="language" class="form-control" required>
+          <option value="english" <%= agent && agent.language === 'english' ? 'selected' : '' %>>English</option>
+          <option value="hindi" <%= agent && agent.language === 'hindi' ? 'selected' : '' %>>Hindi</option>
+          <option value="hinglish" <%= agent && agent.language === 'hinglish' ? 'selected' : '' %>>Hinglish</option>
+          <option value="multilingual" <%= agent && agent.language === 'multilingual' ? 'selected' : '' %>>Multilingual</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Maximum Response Length</label>
+        <select name="reply_length" class="form-control" required>
+          <option value="short" <%= agent && agent.reply_length === 'short' ? 'selected' : '' %>>Short (1-2 sentences)</option>
+          <option value="medium" <%= agent && agent.reply_length === 'medium' ? 'selected' : '' %>>Medium (Paragraph)</option>
+          <option value="long" <%= agent && agent.reply_length === 'long' ? 'selected' : '' %>>Long (Detailed list-friendly answers)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top: 0.5rem; margin-bottom: 1.5rem;">
+      <label class="checkbox-label">
+        <input type="checkbox" name="emoji_enabled" <%= (!agent || agent.emoji_enabled) ? 'checked' : '' %>>
+        Allow AI Assistant to include emojis in responses
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Custom Instructions (System Prompt)</label>
+      <textarea name="system_prompt" class="form-control" rows="5" placeholder="e.g. Always introduce yourself. Do not offer discounts. Tell users our support email is support@company.com if they request human transfer."><%= agent ? agent.system_prompt : '' %></textarea>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+        These instructions will guide the LLM's personality, goals, boundaries, and specific business replies.
+      </p>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Save Configuration</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

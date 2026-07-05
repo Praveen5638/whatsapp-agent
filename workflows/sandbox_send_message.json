@@ -1,0 +1,115 @@
+{
+  "workflow": "sandbox_send_message",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Conversations",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "customer_phone": "test_user",
+        "customer_name": "Test Customer",
+        "message_from": "customer",
+        "message_text": "{{components.test_message_input.value}}",
+        "message_type": "text",
+        "is_ai_response": false
+      }
+    },
+    {
+      "step": 2,
+      "action": "query_database",
+      "table": "AI_Agents",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "active_agent"
+    },
+    {
+      "step": 3,
+      "action": "query_database",
+      "table": "FAQs",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "is_active": 1
+      },
+      "output_alias": "faqs_list"
+    },
+    {
+      "step": 4,
+      "action": "query_database",
+      "table": "Products",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "products_list"
+    },
+    {
+      "step": 5,
+      "action": "query_database",
+      "table": "Knowledge_Files",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "status": "indexed"
+      },
+      "output_alias": "files_list"
+    },
+    {
+      "step": 6,
+      "action": "query_database",
+      "table": "Live_Chat_Sessions",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "customer_phone": "test_user",
+        "status": "active"
+      },
+      "output_alias": "chat_session"
+    },
+    {
+      "step": 7,
+      "action": "query_database",
+      "table": "Payment_Settings",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "payments_config"
+    },
+    {
+      "step": 8,
+      "action": "evaluate_expression",
+      "expression": "(() => { const session = {{chat_session}}; if (session) { if (session.is_ai_paused == 1 || session.is_ai_paused == 'true' || session.mode === 'human_only') { return null; } } const msg = '{{components.test_message_input.value}}'.toLowerCase(); let baseReply = ''; let matched = false; const faqs = {{faqs_list || []}}; for (const faq of faqs) { if (faq.keywords) { const keys = faq.keywords.split(',').map(k => k.trim().toLowerCase()); if (keys.some(k => k && msg.includes(k))) { baseReply = faq.answer; matched = true; break; } } } if (!matched) { const prods = {{products_list || []}}; for (const p of prods) { if (msg.includes(p.product_name.toLowerCase())) { baseReply = 'Product Info: ' + p.product_name + ' - ' + (p.description || '') + '. Price: $' + p.price + ' (' + p.availability + ')'; matched = true; break; } } } if (!matched) { const files = {{files_list || []}}; if (files.length > 0) { baseReply = 'Based on our information in ' + files[0].file_name + ': ' + (files[0].file_content || '').substring(0, 150) + '...'; matched = true; } } if (!matched) { const name = '{{active_agent.agent_name}}' || 'AI Assistant'; const style = '{{active_agent.response_style}}' || 'friendly'; baseReply = 'Hi! I am ' + name + ' (' + style + ' style). You said: \"{{components.test_message_input.value}}\". How can I help you today?'; } const payKeywords = ['pay', 'payment', 'upi', 'price', 'cost', 'how much', 'fees']; if (payKeywords.some(k => msg.includes(k))) { const payments = {{payments_config}}; if (payments) { let payInfo = ' | Payment Details: UPI: ' + (payments.upi_id || 'N/A') + ' | Payment Link: ' + (payments.payment_link || 'N/A') + ' | ' + (payments.payment_instructions || ''); if (payments.cod_available == 1 || payments.cod_available == 'true') { payInfo += ' | Cash on Delivery also available.'; } baseReply += payInfo; } } return baseReply; })()",
+      "output_alias": "mock_response"
+    },
+    {
+      "step": 9,
+      "action": "conditional_branch",
+      "condition": "{{mock_response}} != null",
+      "then": [
+        {
+          "action": "insert_database",
+          "table": "Conversations",
+          "fields": {
+            "business_id": "{{session.business_id}}",
+            "customer_phone": "test_user",
+            "customer_name": "Test Customer",
+            "message_from": "agent",
+            "message_text": "{{mock_response}}",
+            "message_type": "text",
+            "is_ai_response": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "action": "clear_components",
+      "component_ids": [
+        "test_message_input"
+      ]
+    },
+    {
+      "step": 11,
+      "action": "refresh_data"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "page": "Live Chat Takeover",
+  "route": "/livechat",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_active_sessions",
+      "action": "query_database",
+      "query": "SELECT * FROM Live_Chat_Sessions WHERE business_id = {{session.business_id}} AND status = 'active' ORDER BY started_at DESC",
+      "output_alias": "active_sessions"
+    },
+    {
+      "id": "load_selected_session",
+      "action": "query_database",
+      "query": "SELECT * FROM Live_Chat_Sessions WHERE business_id = {{session.business_id}} AND customer_phone = '{{state.selected_phone || active_sessions[0].customer_phone}}' AND status = 'active' LIMIT 1",
+      "output_alias": "selected_session"
+    },
+    {
+      "id": "load_chat_messages",
+      "action": "query_database",
+      "query": "SELECT * FROM Conversations WHERE business_id = {{session.business_id}} AND customer_phone = '{{state.selected_phone || active_sessions[0].customer_phone}}' ORDER BY created_at ASC",
+      "output_alias": "chat_messages"
+    },
+    {
+      "id": "load_customer_lead",
+      "action": "query_database",
+      "query": "SELECT * FROM Leads WHERE business_id = {{session.business_id}} AND phone = '{{state.selected_phone || active_sessions[0].customer_phone}}' LIMIT 1",
+      "output_alias": "customer_lead"
+    },
+    {
+      "id": "load_customer_bookings",
+      "action": "query_database",
+      "query": "SELECT * FROM Bookings WHERE business_id = {{session.business_id}} AND customer_phone = '{{state.selected_phone || active_sessions[0].customer_phone}}' ORDER BY booking_date DESC LIMIT 3",
+      "output_alias": "customer_bookings"
+    }
+  ],
+  "layout": {
+    "type": "three_pane",
+    "panes": [
+      {
+        "id": "pane_sessions",
+        "title": "Active Conversations",
+        "type": "session_list",
+        "datasource": "{{active_sessions}}",
+        "fields": {
+          "title": "customer_phone",
+          "subtitle": "customer_name",
+          "badge": "mode",
+          "badge_options": {
+            "ai_only": { "text": "AI Only", "style": "info" },
+            "human_only": { "text": "Human Only", "style": "warning" },
+            "hybrid": { "text": "Hybrid", "style": "success" }
+          }
+        },
+        "on_click": {
+          "action": "set_state",
+          "state_key": "selected_phone",
+          "state_value": "{{row.customer_phone}}"
+        }
+      },
+      {
+        "id": "pane_chat",
+        "title": "Chat Dashboard",
+        "type": "chat_takeover_console",
+        "datasource": "{{chat_messages}}",
+        "active_phone": "{{state.selected_phone || active_sessions[0].customer_phone}}",
+        "controls": {
+          "mode_selector": {
+            "type": "select",
+            "label": "Interaction Mode",
+            "default_value": "{{selected_session.mode}}",
+            "options": [
+              { "label": "AI Only", "value": "ai_only" },
+              { "label": "Human Only", "value": "human_only" },
+              { "label": "Hybrid", "value": "hybrid" }
+            ],
+            "action": "trigger_workflow",
+            "workflow_id": "change_livechat_mode"
+          },
+          "ai_pause_toggle": {
+            "type": "toggle",
+            "label": "Pause AI Agent",
+            "default_value": "{{selected_session.is_ai_paused}}",
+            "action": "trigger_workflow",
+            "workflow_id": "toggle_livechat_ai"
+          }
+        },
+        "input_field": {
+          "id": "human_reply_input",
+          "type": "input",
+          "placeholder": "Type response and press Send...",
+          "disabled_condition": "{{selected_session.mode == 'ai_only' && selected_session.is_ai_paused == 0}}",
+          "buttons": [
+            {
+              "id": "send_human_btn",
+              "label": "Send",
+              "action": "trigger_workflow",
+              "workflow_id": "send_human_reply"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pane_customer_info",
+        "title": "Customer Profile",
+        "type": "info_panel",
+        "items": [
+          { "label": "Customer Phone", "value": "{{state.selected_phone || active_sessions[0].customer_phone}}" },
+          { "label": "Customer Name", "value": "{{selected_session.customer_name}}", "placeholder": "Unknown" },
+          {
+            "label": "Lead Status",
+            "value": "{{customer_lead.status}}",
+            "format": "badge",
+            "options": {
+              "new": { "text": "New Lead", "style": "info" },
+              "contacted": { "text": "Contacted", "style": "warning" },
+              "qualified": { "text": "Qualified", "style": "success" },
+              "converted": { "text": "Converted", "style": "success" },
+              "lost": { "text": "Lost", "style": "danger" },
+              "null": { "text": "No Lead", "style": "secondary" }
+            }
+          },
+          {
+            "label": "Next Appointment",
+            "value": "{{customer_bookings[0].booking_date}} {{customer_bookings[0].booking_time}}",
+            "placeholder": "No appointments booked"
+          }
+        ],
+        "components": [
+          {
+            "id": "add_as_lead_btn",
+            "type": "button",
+            "label": "Add as CRM Lead",
+            "action": "redirect",
+            "target": "/leads?phone={{state.selected_phone || active_sessions[0].customer_phone}}&name={{selected_session.customer_name}}"
+          }
+        ]
+      }
+    ]
+  }
+}

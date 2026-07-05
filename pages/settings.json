@@ -1,0 +1,143 @@
+{
+  "page": "Account Settings",
+  "route": "/settings",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_user_profile",
+      "action": "query_database",
+      "query": "SELECT name, email FROM Users WHERE id = {{session.user_id}} LIMIT 1",
+      "output_alias": "user_profile"
+    },
+    {
+      "id": "load_settings_business",
+      "action": "query_database",
+      "query": "SELECT * FROM Businesses WHERE id = {{session.business_id}} LIMIT 1",
+      "output_alias": "business_profile"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section_a_profile",
+      "type": "form",
+      "title": "Profile Settings",
+      "components": [
+        { "id": "profile_name_input", "type": "input", "label": "Full Name", "default_value": "{{user_profile[0].name}}", "required": true },
+        { "id": "profile_email_input", "type": "input", "label": "Email Address", "default_value": "{{user_profile[0].email}}", "readonly": true },
+        {
+          "id": "update_profile_btn",
+          "type": "submit_button",
+          "label": "Update Profile",
+          "action": "trigger_workflow",
+          "workflow_id": "update_profile"
+        }
+      ]
+    },
+    {
+      "id": "section_b_business",
+      "type": "form",
+      "title": "Business Workspace Details",
+      "components": [
+        { "id": "settings_biz_name", "type": "input", "label": "Business Name", "default_value": "{{business_profile[0].business_name}}", "required": true },
+        {
+          "id": "settings_biz_type",
+          "type": "select",
+          "label": "Business Type",
+          "required": true,
+          "default_value": "{{business_profile[0].business_type}}",
+          "options": [
+            { "label": "Coaching", "value": "coaching" },
+            { "label": "Hotel", "value": "hotel" },
+            { "label": "Restaurant", "value": "restaurant" },
+            { "label": "Gym", "value": "gym" },
+            { "label": "Clinic", "value": "clinic" },
+            { "label": "Salon", "value": "salon" },
+            { "label": "Real Estate", "value": "real_estate" },
+            { "label": "E-commerce", "value": "ecommerce" },
+            { "label": "Other", "value": "other" }
+          ]
+        },
+        { "id": "settings_biz_phone", "type": "input", "label": "Contact Phone", "default_value": "{{business_profile[0].phone}}", "required": true },
+        { "id": "settings_biz_hours", "type": "input", "label": "Working Hours", "default_value": "{{business_profile[0].working_hours}}", "required": true },
+        {
+          "id": "settings_biz_timezone",
+          "type": "select",
+          "label": "Timezone",
+          "required": true,
+          "default_value": "{{business_profile[0].timezone}}",
+          "options": [
+            { "label": "IST", "value": "IST" },
+            { "label": "UTC", "value": "UTC" },
+            { "label": "EST", "value": "EST" },
+            { "label": "PST", "value": "PST" }
+          ]
+        },
+        {
+          "id": "update_business_btn",
+          "type": "submit_button",
+          "label": "Update Business Info",
+          "action": "trigger_workflow",
+          "workflow_id": "update_business"
+        }
+      ]
+    },
+    {
+      "id": "section_c_billing",
+      "type": "billing_card",
+      "title": "SaaS Plan Status",
+      "current_plan": "{{business_profile[0].plan}}",
+      "items": [
+        {
+          "plan": "starter",
+          "label": "Starter Plan",
+          "details": "500 conversations, 1 WhatsApp number, basic features",
+          "upgrades": [
+            { "label": "Upgrade to Professional", "target_plan": "professional", "workflow_id": "upgrade_plan" }
+          ]
+        },
+        {
+          "plan": "professional",
+          "label": "Professional Plan",
+          "details": "2000 conversations, multiple knowledge files, automation features",
+          "upgrades": [
+            { "label": "Upgrade to Business", "target_plan": "business", "workflow_id": "upgrade_plan" }
+          ]
+        },
+        {
+          "plan": "business",
+          "label": "Business Plan",
+          "details": "Unlimited conversations, team access, advanced analytics, multiple AI agents",
+          "upgrades": []
+        }
+      ]
+    },
+    {
+      "id": "section_d_danger",
+      "type": "danger_zone",
+      "title": "Danger Zone",
+      "actions": [
+        {
+          "id": "clear_conversations_btn",
+          "label": "Delete All Conversations",
+          "confirm_message": "Are you sure you want to delete all chat history? This action is irreversible.",
+          "action": "trigger_workflow",
+          "workflow_id": "danger_clear_conversations"
+        },
+        {
+          "id": "reset_analytics_btn",
+          "label": "Reset Analytics Logs",
+          "confirm_message": "Are you sure you want to clear your daily analytics history? This action is irreversible.",
+          "action": "trigger_workflow",
+          "workflow_id": "danger_reset_analytics"
+        }
+      ]
+    }
+  ]
+}

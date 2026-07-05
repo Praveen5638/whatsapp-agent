@@ -1,0 +1,91 @@
+{
+  "page": "FAQ Builder",
+  "route": "/faq",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loader": {
+    "id": "load_faqs",
+    "action": "query_database",
+    "table": "FAQs",
+    "conditions": {
+      "business_id": "{{session.business_id}}"
+    },
+    "order_by": "created_at DESC",
+    "output_alias": "faq_list"
+  },
+  "sections": [
+    {
+      "id": "section_a_add",
+      "type": "form",
+      "title": "Add New FAQ",
+      "components": [
+        {
+          "id": "question_input",
+          "type": "input",
+          "label": "Question",
+          "placeholder": "e.g., What are your check-in timings?",
+          "datatype": "Text",
+          "required": true
+        },
+        {
+          "id": "answer_input",
+          "type": "textarea",
+          "label": "Answer",
+          "placeholder": "e.g., Our standard check-in time is 12:00 PM and check-out is 11:00 AM.",
+          "required": true
+        },
+        {
+          "id": "keywords_input",
+          "type": "input",
+          "label": "Trigger Keywords (comma separated)",
+          "placeholder": "e.g., checkin,checkout,timings,hours",
+          "datatype": "Text"
+        },
+        {
+          "id": "add_btn",
+          "type": "submit_button",
+          "label": "Add FAQ",
+          "action": "trigger_workflow",
+          "workflow_id": "add_faq"
+        }
+      ]
+    },
+    {
+      "id": "section_b_list",
+      "type": "table_view",
+      "title": "Configured FAQs",
+      "datasource": "{{faq_list}}",
+      "columns": [
+        { "key": "question", "label": "Question" },
+        { "key": "answer", "label": "Answer", "format": "truncate", "length": 80 },
+        { "key": "keywords", "label": "Keywords" },
+        { "key": "is_active", "label": "Status", "format": "toggle", "workflow_id": "toggle_faq_status" }
+      ],
+      "row_actions": [
+        {
+          "id": "edit_faq",
+          "label": "Edit",
+          "action": "trigger_modal",
+          "modal_fields": [
+            { "id": "edit_question_input", "type": "input", "label": "Question", "default_value": "{{row.question}}" },
+            { "id": "edit_answer_input", "type": "textarea", "label": "Answer", "default_value": "{{row.answer}}" },
+            { "id": "edit_keywords_input", "type": "input", "label": "Keywords", "default_value": "{{row.keywords}}" }
+          ],
+          "workflow_id": "update_faq"
+        },
+        {
+          "id": "delete_faq",
+          "label": "Delete",
+          "action": "trigger_workflow",
+          "workflow_id": "delete_faq"
+        }
+      ]
+    }
+  ]
+}

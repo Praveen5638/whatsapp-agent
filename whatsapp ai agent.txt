@@ -1,0 +1,436 @@
+# Project Name
+
+Universal WhatsApp AI Agent Builder
+
+## Project Vision
+
+Build a SaaS platform that allows any business to create and deploy a customized WhatsApp AI Agent without coding.
+
+The platform should support multiple business types including:
+
+* Coaching Institutes
+* Hostels
+* Hotels
+* Restaurants
+* Gyms
+* Clinics
+* Real Estate Agencies
+* Salons
+* Service Providers
+* E-commerce Stores
+
+Business owners should be able to configure their AI Agent through a dashboard by changing settings, uploading knowledge documents, defining business rules, and connecting WhatsApp.
+
+The AI Agent should automatically answer customer queries, collect leads, schedule appointments, provide pricing information, and perform sales follow-ups.
+
+---
+
+# User Roles
+
+## Super Admin
+
+Platform Owner
+
+Capabilities:
+
+* Manage all businesses
+* View subscriptions
+* View analytics
+* Manage plans
+* Manage API usage
+
+---
+
+## Business Owner
+
+Capabilities:
+
+* Create workspace
+* Configure AI Agent
+* Upload knowledge base
+* View conversations
+* Manage leads
+* Manage bookings
+* Configure automation
+
+---
+
+## Customer
+
+Capabilities:
+
+* Chat on WhatsApp
+* Ask questions
+* Book appointments
+* Submit inquiries
+* Place orders
+
+---
+
+# Core Modules
+
+## Module 1: Workspace Management
+
+Each business gets its own workspace.
+
+Fields:
+
+* Business Name
+* Business Type
+* Logo
+* Address
+* Website
+* Email
+* Phone
+* Working Hours
+* Time Zone
+
+---
+
+## Module 2: WhatsApp Integration
+
+Features:
+
+* Connect WhatsApp Business Number
+* Verify Number
+* Webhook Configuration
+* Message History
+* AI Response Routing
+
+---
+
+## Module 3: AI Agent Configuration
+
+Settings:
+
+### Agent Name
+
+Example:
+
+* Admission Assistant
+* Sales Assistant
+* Support Agent
+
+### Agent Goal
+
+Examples:
+
+* Generate Leads
+* Close Sales
+* Support Customers
+* Book Meetings
+
+### Response Style
+
+Options:
+
+* Professional
+* Friendly
+* Formal
+* Sales Focused
+* Casual
+
+### Language
+
+Options:
+
+* English
+* Hindi
+* Hinglish
+* Multilingual
+
+### Emoji Usage
+
+* Enabled
+* Disabled
+
+### Maximum Reply Length
+
+* Short
+* Medium
+* Long
+
+---
+
+## Module 4: Knowledge Base
+
+Supported Uploads:
+
+* PDF
+* DOCX
+* TXT
+* CSV
+* Excel
+* Product Catalog
+* Price Lists
+* Images
+
+Features:
+
+* File Upload
+* File Management
+* Document Indexing
+* AI Search
+* Semantic Retrieval
+
+---
+
+## Module 5: FAQ Builder
+
+Business owner can create predefined answers.
+
+Fields:
+
+* Question
+* Answer
+* Keywords
+
+Example:
+
+Question:
+What is your fee?
+
+Answer:
+Our fee is ₹5000.
+
+---
+
+## Module 6: Product & Service Catalog
+
+Fields:
+
+* Product Name
+* Description
+* Price
+* Image
+* Category
+* Availability
+
+AI should use this catalog while answering.
+
+---
+
+## Module 7: Lead Collection System
+
+Custom Form Builder
+
+Available Fields:
+
+* Name
+* Mobile Number
+* Email
+* Address
+* City
+* Budget
+* Requirements
+
+Custom Fields Supported
+
+Trigger Types:
+
+* Before Order
+* Before Booking
+* Keyword Trigger
+
+Examples:
+
+* Admission
+* Order
+* Enquiry
+* Demo
+
+---
+
+## Module 8: Appointment Booking
+
+Booking Types:
+
+* Phone Call
+* Google Meet
+* Zoom Meeting
+* In-Person Meeting
+* Demo Session
+* Site Visit
+
+Features:
+
+* Calendar Integration
+* Slot Selection
+* Confirmation Messages
+* Reminder Messages
+
+---
+
+## Module 9: Conversation Rules Engine
+
+Business Owner can define rules.
+
+Examples:
+
+* Never provide discounts automatically.
+* Never share owner phone number.
+* Always ask for mobile number before booking.
+* Mention payment methods when customer asks about pricing.
+
+Rules must always be applied before AI generates a response.
+
+---
+
+## Module 10: Payment Configuration
+
+Fields:
+
+* UPI ID
+* Bank Account
+* Payment Link
+* COD Availability
+
+AI should answer payment-related queries automatically.
+
+---
+
+## Module 11: Automation Engine
+
+### Follow-Up Automation
+
+Examples:
+
+After 1 Hour:
+Send reminder.
+
+After 24 Hours:
+Send promotional message.
+
+After 3 Days:
+Send final follow-up.
+
+### Lead Nurturing
+
+Automated sequences based on customer interest.
+
+---
+
+## Module 12: AI Personality Training
+
+Business owner can provide:
+
+* Sample Conversations
+* Previous Chats
+* Writing Style Examples
+
+Purpose:
+
+AI should mimic business communication style.
+
+---
+
+## Module 13: Live Chat Takeover
+
+Features:
+
+* Pause AI
+* Human Agent Reply
+* Resume AI
+
+Modes:
+
+* AI Only
+* Human Only
+* Hybrid
+
+---
+
+## Module 14: Testing Environment
+
+Business owner can test AI before deployment.
+
+Features:
+
+* Simulated Customer Chat
+* Response Preview
+* Prompt Debugging
+* Knowledge Base Validation
+
+---
+
+## Module 15: Analytics Dashboard
+
+Metrics:
+
+* Total Conversations
+* Total Leads
+* Bookings Generated
+* Conversion Rate
+* Most Asked Questions
+* AI Accuracy Score
+* Response Time
+* Customer Satisfaction
+
+---
+
+# Database Collections
+
+Businesses
+
+Users
+
+AI Agents
+
+Knowledge Base Files
+
+FAQs
+
+Products
+
+Leads
+
+Bookings
+
+Conversations
+
+Automation Rules
+
+Payment Settings
+
+Analytics
+
+Subscriptions
+
+---
+
+# Future Features
+
+* Voice Messages
+* Speech-to-Text
+* AI Calling Agent
+* Instagram DM Integration
+* Facebook Messenger Integration
+* Telegram Integration
+* CRM Integration
+* Multi-Agent System
+* Team Members
+* AI Sales Funnels
+* AI Broadcast Campaigns
+* AI Marketing Assistant
+
+---
+
+# SaaS Pricing Plans
+
+Starter
+
+* 1 WhatsApp Number
+* 500 Conversations
+
+Professional
+
+* Multiple Knowledge Files
+* Appointment Booking
+* Automation
+
+Business
+
+* Unlimited Conversations
+* Team Access
+* Advanced Analytics
+* Multiple AI Agents

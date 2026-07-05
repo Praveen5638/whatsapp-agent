@@ -1,0 +1,24 @@
+{
+  "workflow": "delete_knowledge_file",
+  "trigger": "click",
+  "steps": [
+    {
+      "step": 1,
+      "action": "delete_database",
+      "table": "Knowledge_Files",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Document deleted successfully!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

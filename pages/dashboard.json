@@ -1,0 +1,120 @@
+{
+  "page": "Business Owner Dashboard",
+  "route": "/dashboard",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "layout": {
+    "sidebar": {
+      "navigation": [
+        { "id": "nav_dashboard", "label": "Dashboard", "icon": "dashboard", "target": "/dashboard", "active": true },
+        { "id": "nav_agent_config", "label": "AI Agent Config", "icon": "smart_toy", "target": "/agent-config" },
+        { "id": "nav_whatsapp_connect", "label": "WhatsApp Connect", "icon": "settings_cell", "target": "/whatsapp-connect" },
+        { "id": "nav_sandbox", "label": "Test Agent", "icon": "bug_report", "target": "/sandbox" },
+        { "id": "nav_knowledge", "label": "Knowledge Base", "icon": "folder", "target": "/knowledge" },
+        { "id": "nav_faq", "label": "FAQ Builder", "icon": "question_answer", "target": "/faq" },
+        { "id": "nav_catalog", "label": "Product Catalog", "icon": "menu_book", "target": "/catalog" },
+        { "id": "nav_leads", "label": "Leads", "icon": "people", "target": "/leads" },
+        { "id": "nav_bookings", "label": "Appointments", "icon": "calendar_today", "target": "/bookings" },
+        { "id": "nav_automation", "label": "Automation", "icon": "bolt", "target": "/automation" },
+        { "id": "nav_payments", "label": "Payments", "icon": "payment", "target": "/payments" },
+        { "id": "nav_livechat", "label": "Live Chat", "icon": "chat", "target": "/livechat" },
+        { "id": "nav_analytics", "label": "Analytics", "icon": "trending_up", "target": "/analytics" },
+        { "id": "nav_settings", "label": "Settings", "icon": "settings", "target": "/settings" }
+      ]
+    },
+    "top_nav": {
+      "title": "{{session.business_name}}",
+      "badge": "{{session.plan}}",
+      "items": [
+        {
+          "id": "logout_btn",
+          "type": "button",
+          "label": "Logout",
+          "icon": "logout",
+          "action": "trigger_workflow",
+          "workflow_id": "logout_workflow"
+        }
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "section_a_welcome",
+      "type": "welcome_banner",
+      "title": "Welcome back, {{session.name}}",
+      "subtitle": "Managing your AI agent for {{session.business_name}}",
+      "badge": {
+        "text": "{{session.plan}} Plan",
+        "style": "premium"
+      }
+    },
+    {
+      "id": "section_b_stats",
+      "type": "stats_grid",
+      "title": "Performance Metrics",
+      "items": [
+        {
+          "id": "total_conversations",
+          "label": "Total Conversations",
+          "value": 0
+        },
+        {
+          "id": "total_leads",
+          "label": "Total Leads",
+          "value": 0
+        },
+        {
+          "id": "total_bookings",
+          "label": "Total Bookings",
+          "value": 0
+        },
+        {
+          "id": "conversations_limit_ratio",
+          "label": "Conversations Used / Limit",
+          "source": "query_database(SELECT printf('%d / %d', S.conversations_used, S.conversation_limit) FROM Subscriptions S WHERE S.business_id = {{session.business_id}} AND S.status = 'active')"
+        }
+      ]
+    },
+    {
+      "id": "section_c_quick_actions",
+      "type": "button_group",
+      "title": "Quick Actions",
+      "items": [
+        {
+          "id": "action_configure",
+          "label": "Configure AI Agent",
+          "icon": "settings_suggest",
+          "action": "redirect",
+          "target": "/agent-config"
+        },
+        {
+          "id": "action_knowledge",
+          "label": "Upload Knowledge",
+          "icon": "upload_file",
+          "action": "redirect",
+          "target": "/knowledge"
+        },
+        {
+          "id": "action_test",
+          "label": "Test My Agent",
+          "icon": "bug_report",
+          "action": "redirect",
+          "target": "/sandbox"
+        },
+        {
+          "id": "action_view_leads",
+          "label": "View Leads",
+          "icon": "list_alt",
+          "action": "redirect",
+          "target": "/leads"
+        }
+      ]
+    }
+  ]
+}

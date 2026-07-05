@@ -1,0 +1,31 @@
+{
+  "workflow": "send_human_reply",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Conversations",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "customer_phone": "{{state.selected_phone || active_sessions[0].customer_phone}}",
+        "customer_name": "{{selected_session.customer_name}}",
+        "message_from": "human",
+        "message_text": "{{components.human_reply_input.value}}",
+        "message_type": "text",
+        "is_ai_response": false
+      }
+    },
+    {
+      "step": 2,
+      "action": "clear_components",
+      "component_ids": [
+        "human_reply_input"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

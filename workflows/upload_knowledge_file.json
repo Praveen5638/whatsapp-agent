@@ -1,0 +1,56 @@
+{
+  "workflow": "upload_knowledge_file",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Knowledge_Files",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "file_name": "{{components.file_name_input.value}}",
+        "file_type": "{{components.file_type_input.value}}",
+        "file_content": "{{components.file_content_input.value}}",
+        "status": "indexing"
+      },
+      "output_alias": "new_file"
+    },
+    {
+      "step": 2,
+      "action": "refresh_data"
+    },
+    {
+      "step": 3,
+      "action": "wait",
+      "duration_ms": 2000
+    },
+    {
+      "step": 4,
+      "action": "update_database",
+      "table": "Knowledge_Files",
+      "conditions": {
+        "id": "{{new_file.id}}"
+      },
+      "fields": {
+        "status": "indexed"
+      }
+    },
+    {
+      "step": 5,
+      "action": "clear_components",
+      "component_ids": [
+        "file_name_input",
+        "file_content_input"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "show_success",
+      "message": "File indexed successfully!"
+    },
+    {
+      "step": 7,
+      "action": "refresh_data"
+    }
+  ]
+}

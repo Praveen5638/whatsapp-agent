@@ -1,0 +1,82 @@
+{
+  "page": "Payment Configuration",
+  "route": "/payments",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loader": {
+    "id": "load_payments_config",
+    "action": "query_database",
+    "table": "Payment_Settings",
+    "conditions": {
+      "business_id": "{{session.business_id}}"
+    },
+    "output_alias": "payment_data"
+  },
+  "sections": [
+    {
+      "id": "section_a_info",
+      "type": "status_card",
+      "title": "Current Payment Information",
+      "items": [
+        {
+          "label": "Configured Status",
+          "value": "{{payment_data.id}}",
+          "format": "badge",
+          "options": {
+            "null": { "text": "Not Configured Yet", "style": "warning" },
+            "default": { "text": "Configured & Active", "style": "success" }
+          }
+        },
+        { "label": "UPI ID", "value": "{{payment_data.upi_id}}", "placeholder": "N/A" },
+        { "label": "Account Name", "value": "{{payment_data.bank_account_name}}", "placeholder": "N/A" },
+        { "label": "Account Number", "value": "{{payment_data.bank_account_number}}", "placeholder": "N/A" },
+        { "label": "IFSC Code", "value": "{{payment_data.bank_ifsc}}", "placeholder": "N/A" },
+        { "label": "Payment Link", "value": "{{payment_data.payment_link}}", "placeholder": "N/A" },
+        {
+          "label": "Cash on Delivery (COD)",
+          "value": "{{payment_data.cod_available}}",
+          "format": "badge",
+          "options": {
+            "1": { "text": "Available", "style": "success" },
+            "0": { "text": "Not Available", "style": "secondary" },
+            "true": { "text": "Available", "style": "success" },
+            "false": { "text": "Not Available", "style": "secondary" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_b_form",
+      "type": "form",
+      "title": "Configure Payments Integration",
+      "components": [
+        { "id": "upi_id_input", "type": "input", "label": "UPI ID", "placeholder": "e.g., business@upi", "default_value": "{{payment_data.upi_id}}" },
+        { "id": "bank_account_name_input", "type": "input", "label": "Bank Account Holder Name", "placeholder": "Enter account name", "default_value": "{{payment_data.bank_account_name}}" },
+        { "id": "bank_account_number_input", "type": "input", "label": "Bank Account Number", "placeholder": "Enter account number", "default_value": "{{payment_data.bank_account_number}}" },
+        { "id": "bank_ifsc_input", "type": "input", "label": "Bank IFSC Code", "placeholder": "e.g., SBIN0001234", "default_value": "{{payment_data.bank_ifsc}}" },
+        { "id": "payment_link_input", "type": "input", "label": "Payment Link URL", "placeholder": "e.g., https://rzp.io/i/...", "datatype": "URL", "default_value": "{{payment_data.payment_link}}" },
+        { "id": "cod_available_toggle", "type": "toggle", "label": "Accept Cash on Delivery (COD)", "default_value": "{{payment_data.cod_available}}" },
+        {
+          "id": "payment_instructions_input",
+          "type": "textarea",
+          "label": "Payment Instructions to Customer",
+          "placeholder": "e.g., Please pay via UPI before confirmation. Send screenshot to WhatsApp after payment.",
+          "default_value": "{{payment_data.payment_instructions}}"
+        },
+        {
+          "id": "save_payments_btn",
+          "type": "submit_button",
+          "label": "Save Payment Settings",
+          "action": "trigger_workflow",
+          "workflow_id": "save_payment_settings"
+        }
+      ]
+    }
+  ]
+}

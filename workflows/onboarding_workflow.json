@@ -1,0 +1,63 @@
+{
+  "workflow": "onboarding_workflow",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Businesses",
+      "fields": {
+        "business_name": "{{components.business_name_input.value}}",
+        "business_type": "{{components.business_type_input.value}}",
+        "owner_id": "{{session.user_id}}",
+        "logo": null,
+        "email": "{{components.email_input.value}}",
+        "phone": "{{components.phone_input.value}}",
+        "address": null,
+        "website": null,
+        "working_hours": "{{components.working_hours_input.value}}",
+        "timezone": "{{components.timezone_input.value}}",
+        "plan": "starter",
+        "is_active": true
+      },
+      "output_alias": "new_business"
+    },
+    {
+      "step": 2,
+      "action": "insert_database",
+      "table": "Subscriptions",
+      "fields": {
+        "business_id": "{{new_business.id}}",
+        "plan_name": "starter",
+        "status": "active",
+        "start_date": "CURRENT_DATE",
+        "end_date": "DATE_ADD(CURRENT_DATE, 30, 'DAY')",
+        "conversation_limit": 500,
+        "conversations_used": 0
+      }
+    },
+    {
+      "step": 3,
+      "action": "update_database",
+      "table": "Users",
+      "conditions": {
+        "id": "{{session.user_id}}"
+      },
+      "fields": {
+        "business_id": "{{new_business.id}}"
+      }
+    },
+    {
+      "step": 4,
+      "action": "update_session",
+      "session_data": {
+        "business_id": "{{new_business.id}}"
+      }
+    },
+    {
+      "step": 5,
+      "action": "redirect",
+      "target": "/dashboard"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "workflow": "toggle_automation_rule",
+  "trigger": "change",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Automation_Rules",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      },
+      "fields": {
+        "is_active": "{{row.is_active}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "refresh_data"
+    }
+  ]
+}

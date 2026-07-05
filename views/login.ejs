@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - WA Agent Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo"><span>WA</span> Agent Builder</div>
+      <div class="auth-subtitle">Sign in to manage your AI WhatsApp Assistant</div>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <form action="/auth/login" method="POST">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="name@company.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+    </form>
+
+    <div class="auth-footer-link">
+      Don't have an account? <a href="/signup">Sign Up</a>
+    </div>
+    
+    <div style="margin-top: 1.5rem; font-size: 0.75rem; text-align: center; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 1rem;">
+      <strong>Demo Credentials:</strong><br>
+      Super Admin: <code>admin@wa.com</code> / <code>admin123</code>
+    </div>
+  </div>
+</body>
+</html>

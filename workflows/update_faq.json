@@ -1,0 +1,29 @@
+{
+  "workflow": "update_faq",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "FAQs",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      },
+      "fields": {
+        "question": "{{components.edit_question_input.value}}",
+        "answer": "{{components.edit_answer_input.value}}",
+        "keywords": "{{components.edit_keywords_input.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "FAQ updated successfully!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

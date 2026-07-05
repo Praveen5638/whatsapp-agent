@@ -1,0 +1,63 @@
+{
+  "workflow": "save_payment_settings",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "Payment_Settings",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "existing_payments"
+    },
+    {
+      "step": 2,
+      "action": "conditional_branch",
+      "condition": "{{existing_payments}} != null",
+      "then": [
+        {
+          "action": "update_database",
+          "table": "Payment_Settings",
+          "conditions": {
+            "business_id": "{{session.business_id}}"
+          },
+          "fields": {
+            "upi_id": "{{components.upi_id_input.value}}",
+            "bank_account_name": "{{components.bank_account_name_input.value}}",
+            "bank_account_number": "{{components.bank_account_number_input.value}}",
+            "bank_ifsc": "{{components.bank_ifsc_input.value}}",
+            "payment_link": "{{components.payment_link_input.value}}",
+            "cod_available": "{{components.cod_available_toggle.value}}",
+            "payment_instructions": "{{components.payment_instructions_input.value}}"
+          }
+        }
+      ],
+      "else": [
+        {
+          "action": "insert_database",
+          "table": "Payment_Settings",
+          "fields": {
+            "business_id": "{{session.business_id}}",
+            "upi_id": "{{components.upi_id_input.value}}",
+            "bank_account_name": "{{components.bank_account_name_input.value}}",
+            "bank_account_number": "{{components.bank_account_number_input.value}}",
+            "bank_ifsc": "{{components.bank_ifsc_input.value}}",
+            "payment_link": "{{components.payment_link_input.value}}",
+            "cod_available": "{{components.cod_available_toggle.value}}",
+            "payment_instructions": "{{components.payment_instructions_input.value}}"
+          }
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Payment settings saved!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "page": "WhatsApp Integration",
+  "route": "/whatsapp-connect",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loader": {
+    "id": "load_whatsapp_config",
+    "action": "query_database",
+    "table": "WhatsApp_Config",
+    "conditions": {
+      "business_id": "{{session.business_id}}"
+    },
+    "output_alias": "wa_config"
+  },
+  "sections": [
+    {
+      "id": "section_a_status",
+      "type": "status_card",
+      "title": "Connection Status",
+      "items": [
+        {
+          "label": "Status",
+          "value": "{{wa_config.is_connected}}",
+          "format": "badge",
+          "options": {
+            "true": { "text": "Connected", "style": "success" },
+            "false": { "text": "Not Connected", "style": "danger" },
+            "null": { "text": "Not Connected", "style": "danger" }
+          }
+        },
+        {
+          "label": "Phone Number",
+          "value": "{{wa_config.phone_number}}",
+          "placeholder": "No number connected"
+        },
+        {
+          "label": "Verified Status",
+          "value": "{{wa_config.is_verified}}",
+          "format": "badge",
+          "options": {
+            "true": { "text": "Verified", "style": "success" },
+            "false": { "text": "Unverified", "style": "warning" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "section_b_form",
+      "type": "form",
+      "title": "WhatsApp API Credentials",
+      "components": [
+        {
+          "id": "phone_number_input",
+          "type": "input",
+          "label": "WhatsApp Phone Number (with Country Code)",
+          "placeholder": "e.g., +1234567890",
+          "datatype": "Phone",
+          "required": true,
+          "default_value": "{{wa_config.phone_number}}"
+        },
+        {
+          "id": "whatsapp_api_token_input",
+          "type": "input_password",
+          "label": "WhatsApp Cloud API Token",
+          "placeholder": "Enter system user API access token",
+          "datatype": "Password",
+          "required": true,
+          "default_value": "{{wa_config.whatsapp_api_token}}"
+        },
+        {
+          "id": "webhook_url_input",
+          "type": "input",
+          "label": "Webhook URL (Callback Endpoint)",
+          "readonly": true,
+          "default_value": "/webhook/{{session.business_id}}"
+        },
+        {
+          "id": "connect_btn",
+          "type": "submit_button",
+          "label": "Connect WhatsApp",
+          "action": "trigger_workflow",
+          "workflow_id": "connect_whatsapp"
+        }
+      ]
+    }
+  ]
+}

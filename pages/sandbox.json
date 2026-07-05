@@ -1,0 +1,115 @@
+{
+  "page": "Testing Sandbox",
+  "route": "/sandbox",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_sandbox_agent",
+      "action": "query_database",
+      "table": "AI_Agents",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "agent_data"
+    },
+    {
+      "id": "load_sandbox_whatsapp",
+      "action": "query_database",
+      "table": "WhatsApp_Config",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "wa_config"
+    },
+    {
+      "id": "load_sandbox_chat",
+      "action": "query_database",
+      "table": "Conversations",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "customer_phone": "test_user"
+      },
+      "order_by": "created_at ASC",
+      "output_alias": "chat_history"
+    }
+  ],
+  "layout": {
+    "type": "split_pane",
+    "panes": [
+      {
+        "id": "section_a_chat",
+        "title": "Simulated WhatsApp Chat",
+        "type": "chat_window",
+        "datasource": "{{chat_history}}",
+        "fields": {
+          "text": "message_text",
+          "sender": "message_from",
+          "timestamp": "created_at"
+        },
+        "components": [
+          {
+            "id": "test_message_input",
+            "type": "input",
+            "placeholder": "Type a test message...",
+            "datatype": "Text",
+            "required": true
+          },
+          {
+            "id": "send_msg_btn",
+            "type": "submit_button",
+            "label": "Send",
+            "icon": "send",
+            "action": "trigger_workflow",
+            "workflow_id": "sandbox_send_message"
+          }
+        ]
+      },
+      {
+        "id": "section_b_agent_info",
+        "title": "Agent Info Panel",
+        "type": "info_panel",
+        "items": [
+          { "label": "Agent Name", "value": "{{agent_data.agent_name}}", "placeholder": "Agent not configured" },
+          { "label": "Agent Goal", "value": "{{agent_data.agent_goal}}", "placeholder": "Agent not configured" },
+          { "label": "Response Style", "value": "{{agent_data.response_style}}", "placeholder": "Agent not configured" },
+          { "label": "Language", "value": "{{agent_data.language}}", "placeholder": "Agent not configured" },
+          { "label": "Emoji Usage", "value": "{{agent_data.emoji_enabled}}", "format": "badge", "options": { "1": "ON", "0": "OFF", "true": "ON", "false": "OFF" } },
+          { "label": "Reply Length", "value": "{{agent_data.reply_length}}", "placeholder": "Agent not configured" },
+          {
+            "label": "WhatsApp Connected",
+            "value": "{{wa_config.is_connected}}",
+            "format": "badge",
+            "options": {
+              "true": { "text": "CONNECTED", "style": "success" },
+              "false": { "text": "NOT CONNECTED", "style": "danger" },
+              "null": { "text": "NOT CONNECTED", "style": "danger" }
+            }
+          }
+        ],
+        "components": [
+          {
+            "id": "edit_agent_btn",
+            "type": "navigation_button",
+            "label": "Edit Agent Config",
+            "icon": "edit",
+            "target": "/agent-config"
+          },
+          {
+            "id": "connect_wa_btn",
+            "type": "navigation_button",
+            "label": "Connect WhatsApp",
+            "icon": "settings_cell",
+            "target": "/whatsapp-connect"
+          }
+        ]
+      }
+    ]
+  }
+}

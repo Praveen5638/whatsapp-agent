@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding - WA Agent Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page" style="background-color: var(--bg-app);">
+  <div class="auth-card" style="max-width: 550px;">
+    <div class="auth-header">
+      <div class="auth-logo"><span>WA</span> Onboarding</div>
+      <div class="auth-subtitle">Set up your workspace and launch your AI Chatbot</div>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+
+    <form action="/onboarding/submit" method="POST">
+      <div class="form-group">
+        <label class="form-label">Business Name</label>
+        <input type="text" name="business_name" class="form-control" placeholder="e.g. Acme Clinics" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Business Type</label>
+          <select name="business_type" class="form-control" required>
+            <option value="clinic">Clinic</option>
+            <option value="hotel">Hotel</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="gym">Gym</option>
+            <option value="salon">Salon</option>
+            <option value="coaching">Coaching Institute</option>
+            <option value="real_estate">Real Estate</option>
+            <option value="ecommerce">E-commerce</option>
+            <option value="other">Other Service Provider</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Timezone</label>
+          <select name="timezone" class="form-control" required>
+            <option value="IST">India Standard Time (IST)</option>
+            <option value="UTC">Coordinated Universal Time (UTC)</option>
+            <option value="EST">Eastern Standard Time (EST)</option>
+            <option value="PST">Pacific Standard Time (PST)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Support Email</label>
+          <input type="email" name="email" class="form-control" placeholder="support@acme.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Phone</label>
+          <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Working Hours</label>
+        <input type="text" name="working_hours" class="form-control" placeholder="e.g. Mon-Sat 09:00 AM - 06:00 PM" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Complete Setup</button>
+    </form>
+  </div>
+</body>
+</html>

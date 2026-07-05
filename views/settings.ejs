@@ -1,0 +1,161 @@
+<%- include('partials/header', { title: 'Account Settings & Configuration', activePage: 'settings' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="grid-2col">
+  <!-- SECTION A: Profile Settings -->
+  <div class="card">
+    <div class="card-title">Profile Configurations</div>
+    <form action="/settings/profile" method="POST">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" class="form-control" value="<%= userProfile.name %>" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address (Read Only)</label>
+        <input type="email" class="form-control" style="background-color: #f1f5f9; color: var(--text-muted);" value="<%= userProfile.email %>" readonly>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Update Profile</button>
+    </form>
+  </div>
+
+  <!-- SECTION B: Business Settings -->
+  <div class="card">
+    <div class="card-title">Business Settings</div>
+    <form action="/settings/business" method="POST">
+      <div class="form-group">
+        <label class="form-label">Business Name</label>
+        <input type="text" name="business_name" class="form-control" value="<%= bizSettings.business_name %>" required>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Business Type</label>
+          <select name="business_type" class="form-control" required>
+            <option value="clinic" <%= bizSettings.business_type === 'clinic' ? 'selected' : '' %>>Clinic</option>
+            <option value="hotel" <%= bizSettings.business_type === 'hotel' ? 'selected' : '' %>>Hotel</option>
+            <option value="restaurant" <%= bizSettings.business_type === 'restaurant' ? 'selected' : '' %>>Restaurant</option>
+            <option value="gym" <%= bizSettings.business_type === 'gym' ? 'selected' : '' %>>Gym</option>
+            <option value="salon" <%= bizSettings.business_type === 'salon' ? 'selected' : '' %>>Salon</option>
+            <option value="coaching" <%= bizSettings.business_type === 'coaching' ? 'selected' : '' %>>Coaching Institute</option>
+            <option value="real_estate" <%= bizSettings.business_type === 'real_estate' ? 'selected' : '' %>>Real Estate</option>
+            <option value="ecommerce" <%= bizSettings.business_type === 'ecommerce' ? 'selected' : '' %>>E-commerce</option>
+            <option value="other" <%= bizSettings.business_type === 'other' ? 'selected' : '' %>>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Timezone</label>
+          <select name="timezone" class="form-control" required>
+            <option value="IST" <%= bizSettings.timezone === 'IST' ? 'selected' : '' %>>IST</option>
+            <option value="UTC" <%= bizSettings.timezone === 'UTC' ? 'selected' : '' %>>UTC</option>
+            <option value="EST" <%= bizSettings.timezone === 'EST' ? 'selected' : '' %>>EST</option>
+            <option value="PST" <%= bizSettings.timezone === 'PST' ? 'selected' : '' %>>PST</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" value="<%= bizSettings.phone %>" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Working Hours</label>
+          <input type="text" name="working_hours" class="form-control" value="<%= bizSettings.working_hours %>" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Update Business Profile</button>
+    </form>
+  </div>
+</div>
+
+<!-- SECTION C: Billing Plans -->
+<div class="card" style="margin-top: 2rem;">
+  <div class="card-title">Upgrade Plan Level</div>
+  
+  <div class="grid-stats" style="margin-bottom: 2rem;">
+    <!-- Starter -->
+    <div class="card-stat" style="border: 1px solid var(--border-color); <%= bizSettings.plan === 'starter' ? 'box-shadow: 0 0 0 3px var(--primary);' : '' %>">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge badge-starter">Starter</span>
+        <% if (bizSettings.plan === 'starter') { %><span style="color:var(--primary); font-size:0.75rem; font-weight:600;">ACTIVE PLAN</span><% } %>
+      </div>
+      <div style="font-size:1.5rem; font-weight:700; margin: 0.5rem 0;">₹0 <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">/ month</span></div>
+      <ul style="list-style:none; font-size:0.8rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.25rem;">
+        <li>✔ 500 Conversations</li>
+        <li>✔ 1 WhatsApp Number</li>
+        <li>✔ Basic chatbot controls</li>
+      </ul>
+    </div>
+
+    <!-- Professional -->
+    <div class="card-stat" style="border: 1px solid var(--border-color); <%= bizSettings.plan === 'professional' ? 'box-shadow: 0 0 0 3px var(--primary);' : '' %>">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge badge-professional">Professional</span>
+        <% if (bizSettings.plan === 'professional') { %><span style="color:var(--primary); font-size:0.75rem; font-weight:600;">ACTIVE PLAN</span><% } %>
+      </div>
+      <div style="font-size:1.5rem; font-weight:700; margin: 0.5rem 0;">₹1,999 <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">/ month</span></div>
+      <ul style="list-style:none; font-size:0.8rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.25rem;">
+        <li>✔ 2,000 Conversations</li>
+        <li>✔ Multiple Knowledge Docs</li>
+        <li>✔ Advanced automation</li>
+      </ul>
+      <% if (bizSettings.plan === 'starter') { %>
+        <form action="/settings/upgrade" method="POST" style="margin-top: 1rem;">
+          <input type="hidden" name="plan" value="professional">
+          <button type="submit" class="btn btn-primary" style="padding:0.4rem 1rem; font-size:0.8rem; width:100%;">Upgrade to Professional</button>
+        </form>
+      <% } %>
+    </div>
+
+    <!-- Business -->
+    <div class="card-stat" style="border: 1px solid var(--border-color); <%= bizSettings.plan === 'business' ? 'box-shadow: 0 0 0 3px var(--primary);' : '' %>">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge badge-business">Business</span>
+        <% if (bizSettings.plan === 'business') { %><span style="color:var(--primary); font-size:0.75rem; font-weight:600;">ACTIVE PLAN</span><% } %>
+      </div>
+      <div style="font-size:1.5rem; font-weight:700; margin: 0.5rem 0;">₹4,999 <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">/ month</span></div>
+      <ul style="list-style:none; font-size:0.8rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.25rem;">
+        <li>✔ Unlimited Conversations</li>
+        <li>✔ Team access controls</li>
+        <li>✔ Advanced analytics metrics</li>
+      </ul>
+      <% if (bizSettings.plan === 'professional') { %>
+        <form action="/settings/upgrade" method="POST" style="margin-top: 1rem;">
+          <input type="hidden" name="plan" value="business">
+          <button type="submit" class="btn btn-primary" style="padding:0.4rem 1rem; font-size:0.8rem; width:100%;">Upgrade to Business</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION D: Danger Zone -->
+<div class="card" style="border: 1px solid rgba(239, 68, 68, 0.2); background-color: var(--danger-light); margin-top: 2rem;">
+  <div class="card-title" style="color: var(--danger-hover); border-bottom: 1px solid rgba(239, 68, 68, 0.1);">Danger Zone</div>
+  
+  <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between;">
+    <div>
+      <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">Reset Chatbot Logs & Analytics</h4>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+        These options permanently clear conversational histories or wipe analytics metrics stored in database logs. This action cannot be undone.
+      </p>
+    </div>
+    
+    <div style="display: flex; gap: 0.75rem;">
+      <!-- Clear Conversations -->
+      <form id="clearConvsForm" action="/settings/danger/clear-conversations" method="POST" style="display:none;"></form>
+      <button type="button" class="btn btn-danger" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;" onclick="confirmAction('Are you absolutely sure you want to delete ALL conversational message history? This action is irreversible.', 'clearConvsForm')">
+        Delete All Conversations
+      </button>
+
+      <!-- Reset Analytics -->
+      <form id="resetAnalyticsForm" action="/settings/danger/reset-analytics" method="POST" style="display:none;"></form>
+      <button type="button" class="btn btn-danger" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;" onclick="confirmAction('Are you sure you want to reset all Analytics metrics logs? This will wipe daily totals charts.', 'resetAnalyticsForm')">
+        Reset Analytics
+      </button>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

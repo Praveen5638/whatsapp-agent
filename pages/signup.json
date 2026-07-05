@@ -1,0 +1,56 @@
+{
+  "page": "Signup Page",
+  "route": "/signup",
+  "auth_required": false,
+  "components": [
+    {
+      "id": "name_input",
+      "type": "input",
+      "label": "Full Name",
+      "placeholder": "Enter your name",
+      "datatype": "Text",
+      "required": true
+    },
+    {
+      "id": "email_input",
+      "type": "input",
+      "label": "Email Address",
+      "placeholder": "Enter your email",
+      "datatype": "Email",
+      "required": true,
+      "validation": {
+        "unique": "Users.email"
+      }
+    },
+    {
+      "id": "password_input",
+      "type": "input_password",
+      "label": "Password",
+      "placeholder": "Create a password",
+      "datatype": "Password",
+      "required": true
+    },
+    {
+      "id": "role_input",
+      "type": "select",
+      "label": "Role",
+      "required": true,
+      "options": [
+        { "label": "Business Owner", "value": "business_owner" }
+      ]
+    },
+    {
+      "id": "signup_btn",
+      "type": "submit_button",
+      "label": "Create Account",
+      "action": "trigger_workflow",
+      "workflow_id": "signup_workflow"
+    },
+    {
+      "id": "login_link",
+      "type": "navigation_link",
+      "label": "Already have account? Login",
+      "target": "/login"
+    }
+  ]
+}

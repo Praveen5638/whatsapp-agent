@@ -1,0 +1,30 @@
+{
+  "workflow": "update_automation_rule",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Automation_Rules",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      },
+      "fields": {
+        "rule_name": "{{components.edit_rule_name.value}}",
+        "trigger_delay_hours": "{{components.edit_trigger_delay.value}}",
+        "trigger_keyword": "{{components.edit_trigger_keyword.value}}",
+        "message_template": "{{components.edit_message_template.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Automation rule updated!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

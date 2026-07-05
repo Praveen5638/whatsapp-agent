@@ -1,0 +1,108 @@
+{
+  "page": "AI Agent Configuration",
+  "route": "/agent-config",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loader": {
+    "id": "load_agent",
+    "action": "query_database",
+    "table": "AI_Agents",
+    "conditions": {
+      "business_id": "{{session.business_id}}"
+    },
+    "output_alias": "agent_data"
+  },
+  "components": [
+    {
+      "id": "agent_name_input",
+      "type": "input",
+      "label": "Agent Name",
+      "placeholder": "e.g., Sales Assistant, Admission Bot",
+      "datatype": "Text",
+      "required": true,
+      "default_value": "{{agent_data.agent_name}}"
+    },
+    {
+      "id": "agent_goal_input",
+      "type": "select",
+      "label": "Agent Goal",
+      "required": true,
+      "default_value": "{{agent_data.agent_goal}}",
+      "options": [
+        { "label": "Generate Leads", "value": "generate_leads" },
+        { "label": "Close Sales", "value": "close_sales" },
+        { "label": "Support Customers", "value": "support_customers" },
+        { "label": "Book Meetings", "value": "book_meetings" }
+      ]
+    },
+    {
+      "id": "response_style_input",
+      "type": "select",
+      "label": "Response Style",
+      "required": true,
+      "default_value": "{{agent_data.response_style}}",
+      "options": [
+        { "label": "Professional", "value": "professional" },
+        { "label": "Friendly", "value": "friendly" },
+        { "label": "Formal", "value": "formal" },
+        { "label": "Sales Focused", "value": "sales_focused" },
+        { "label": "Casual", "value": "casual" }
+      ]
+    },
+    {
+      "id": "language_input",
+      "type": "select",
+      "label": "Language",
+      "required": true,
+      "default_value": "{{agent_data.language}}",
+      "options": [
+        { "label": "English", "value": "english" },
+        { "label": "Hindi", "value": "hindi" },
+        { "label": "Hinglish", "value": "hinglish" },
+        { "label": "Multilingual", "value": "multilingual" }
+      ]
+    },
+    {
+      "id": "emoji_enabled_toggle",
+      "type": "toggle",
+      "label": "Enable Emoji Usage",
+      "default_value": "{{agent_data.emoji_enabled}}",
+      "options": {
+        "true": "ON",
+        "false": "OFF"
+      }
+    },
+    {
+      "id": "reply_length_input",
+      "type": "select",
+      "label": "Maximum Reply Length",
+      "required": true,
+      "default_value": "{{agent_data.reply_length}}",
+      "options": [
+        { "label": "Short", "value": "short" },
+        { "label": "Medium", "value": "medium" },
+        { "label": "Long", "value": "long" }
+      ]
+    },
+    {
+      "id": "system_prompt_input",
+      "type": "textarea",
+      "label": "Custom Instructions / System Prompt",
+      "placeholder": "e.g., Never give discounts. Always ask for phone number before booking.",
+      "default_value": "{{agent_data.system_prompt}}"
+    },
+    {
+      "id": "save_agent_btn",
+      "type": "submit_button",
+      "label": "Save Configuration",
+      "action": "trigger_workflow",
+      "workflow_id": "save_agent_config"
+    }
+  ]
+}

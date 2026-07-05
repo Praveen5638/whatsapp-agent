@@ -1,0 +1,131 @@
+{
+  "page": "Analytics Dashboard",
+  "route": "/analytics",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_filtered_stats",
+      "action": "query_database",
+      "query": "SELECT (SELECT COUNT(*) FROM Conversations WHERE business_id = {{session.business_id}} AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59') as total_convs, (SELECT COUNT(*) FROM Leads WHERE business_id = {{session.business_id}} AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59') as total_leads, (SELECT COUNT(*) FROM Bookings WHERE business_id = {{session.business_id}} AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59') as total_bookings, (SELECT COUNT(*) FROM Leads WHERE business_id = {{session.business_id}} AND status = 'converted' AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59') as converted_leads, (SELECT COUNT(*) FROM Conversations WHERE business_id = {{session.business_id}} AND is_ai_response = 1 AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59') as ai_count, (SELECT COUNT(*) FROM Conversations WHERE business_id = {{session.business_id}} AND message_from = 'human' AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59') as human_count",
+      "output_alias": "metrics"
+    },
+    {
+      "id": "load_conv_time_series",
+      "action": "query_database",
+      "query": "SELECT DATE(created_at) as axis_key, COUNT(*) as axis_val FROM Conversations WHERE business_id = {{session.business_id}} AND created_at BETWEEN '{{filters.from_date || DATE_ADD(CURRENT_DATE, -30, \"DAY\")}}' AND '{{filters.to_date || CURRENT_DATE}} 23:59:59' GROUP BY DATE(created_at) ORDER BY axis_key ASC",
+      "output_alias": "convs_over_time"
+    },
+    {
+      "id": "load_leads_status_counts",
+      "action": "query_database",
+      "query": "SELECT status as axis_key, COUNT(*) as axis_val FROM Leads WHERE business_id = {{session.business_id}} GROUP BY status",
+      "output_alias": "leads_by_status"
+    },
+    {
+      "id": "load_bookings_type_counts",
+      "action": "query_database",
+      "query": "SELECT booking_type as axis_key, COUNT(*) as axis_val FROM Bookings WHERE business_id = {{session.business_id}} GROUP BY booking_type",
+      "output_alias": "bookings_by_type"
+    },
+    {
+      "id": "load_top_topics",
+      "action": "query_database",
+      "query": "SELECT message_text, COUNT(*) as frequency FROM Conversations WHERE business_id = {{session.business_id}} AND message_from = 'customer' GROUP BY message_text ORDER BY frequency DESC LIMIT 10",
+      "output_alias": "top_topics"
+    },
+    {
+      "id": "load_sub_usage",
+      "action": "query_database",
+      "query": "SELECT plan_name, conversations_used, conversation_limit FROM Subscriptions WHERE business_id = {{session.business_id}} AND status = 'active' LIMIT 1",
+      "output_alias": "sub_usage"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section_a_date_filter",
+      "type": "filters_row",
+      "title": "Date Filter",
+      "components": [
+        { "id": "from_date", "type": "input_date", "label": "From Date", "default_value": "DATE_ADD(CURRENT_DATE, -30, 'DAY')" },
+        { "id": "to_date", "type": "input_date", "label": "To Date", "default_value": "CURRENT_DATE" },
+        { "id": "apply_filter_btn", "type": "button", "label": "Apply Filter", "action": "refresh_data" }
+      ]
+    },
+    {
+      "id": "section_b_stats",
+      "type": "stats_grid",
+      "title": "Historical Metrics",
+      "items": [
+        { "id": "stat_conversations", "label": "Total Conversations", "value": "{{metrics[0].total_convs || 0}}" },
+        { "id": "stat_leads", "label": "Total Leads", "value": "{{metrics[0].total_leads || 0}}" },
+        { "id": "stat_bookings", "label": "Total Bookings", "value": "{{metrics[0].total_bookings || 0}}" },
+        { "id": "stat_conversion_rate", "label": "Conversion Rate", "value": "{{(metrics[0].converted_leads * 100 / (metrics[0].total_leads || 1)) | round}}%" },
+        { "id": "stat_ai_resps", "label": "AI Responses", "value": "{{metrics[0].ai_count || 0}}" },
+        { "id": "stat_human_resps", "label": "Human Takeovers", "value": "{{metrics[0].human_count || 0}}" }
+      ]
+    },
+    {
+      "id": "section_c_charts",
+      "type": "charts_grid",
+      "title": "Analytics Graphs",
+      "charts": [
+        {
+          "id": "chart_conversations",
+          "type": "line",
+          "title": "Conversations Over Time",
+          "dataset": "{{convs_over_time}}"
+        },
+        {
+          "id": "chart_leads_status",
+          "type": "bar",
+          "title": "Leads by Status",
+          "dataset": "{{leads_by_status}}"
+        },
+        {
+          "id": "chart_bookings_type",
+          "type": "bar",
+          "title": "Bookings by Type",
+          "dataset": "{{bookings_by_type}}"
+        }
+      ]
+    },
+    {
+      "id": "section_d_topics",
+      "type": "table_view",
+      "title": "Top 10 Customer Inquiries",
+      "datasource": "{{top_topics}}",
+      "columns": [
+        { "key": "message_text", "label": "Customer Message" },
+        { "key": "frequency", "label": "Frequency Count" }
+      ]
+    },
+    {
+      "id": "section_e_usage",
+      "type": "usage_card",
+      "title": "Subscription Quota & Plan Usage",
+      "plan_badge": "{{sub_usage[0].plan_name}}",
+      "progress_bar": {
+        "label": "Conversations Used ({{sub_usage[0].conversations_used}} / {{sub_usage[0].conversation_limit}})",
+        "value": "{{sub_usage[0].conversations_used}}",
+        "max": "{{sub_usage[0].conversation_limit}}",
+        "percentage": "{{(sub_usage[0].conversations_used * 100 / sub_usage[0].conversation_limit) | round}}%"
+      },
+      "components": [
+        {
+          "id": "upgrade_plan_btn",
+          "type": "navigation_button",
+          "label": "Upgrade Plan",
+          "icon": "upgrade",
+          "target": "/settings"
+        }
+      ]
+    }
+  ]
+}

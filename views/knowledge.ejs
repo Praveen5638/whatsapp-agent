@@ -1,0 +1,104 @@
+<%- include('partials/header', { title: 'AI Knowledge Base Documents', activePage: 'knowledge' }) %>
+<%- include('partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Upload training docs (PDF, DOCX, CSV, Excel, TXT) that containing pricing guidelines, business rules, or manuals. The AI searches these documents to resolve customer queries in real time.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('uploadKnowledgeModal')">+ Upload Document</button>
+</div>
+
+<div class="card">
+  <div class="card-title">Indexed Knowledge base files</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Document Name</th>
+          <th>File Type</th>
+          <th>Text Content Extracted</th>
+          <th>Status</th>
+          <th>Uploaded At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (files.length === 0) { %>
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--text-light); padding: 2rem;">No documents uploaded. Click "+ Upload Document" to add business manuals.</td>
+          </tr>
+        <% } else { %>
+          <% files.forEach(file => { %>
+            <tr>
+              <td><strong><%= file.file_name %></strong></td>
+              <td><span class="badge" style="background-color: #cbd5e1; color: #1e293b;"><%= file.file_type.toUpperCase() %></span></td>
+              <td>
+                <div style="font-size: 0.8rem; color: var(--text-muted); max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<%= file.file_content %>">
+                  <%= file.file_content ? file.file_content : 'Empty file' %>
+                </div>
+              </td>
+              <td>
+                <% if (file.status === 'indexed') { %>
+                  <span class="badge badge-status-converted">Indexed</span>
+                <% } else if (file.status === 'uploading') { %>
+                  <span class="badge badge-status-contacted" style="animation: pulse 1.5s infinite;">Indexing...</span>
+                <% } else { %>
+                  <span class="badge badge-status-lost">Failed</span>
+                <% } %>
+              </td>
+              <td><%= new Date(file.uploaded_at).toLocaleString() %></td>
+              <td>
+                <form action="/knowledge/delete" method="POST" onsubmit="return confirm('Permanently delete this document from AI knowledge search?');" style="display:inline;">
+                  <input type="hidden" name="file_id" value="<%= file.id %>">
+                  <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Upload Knowledge Document -->
+<div class="modal-overlay" id="uploadKnowledgeModal">
+  <div class="modal" style="max-width: 600px;">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Upload Knowledge base file</h3>
+      <button class="btn" onclick="closeModal('uploadKnowledgeModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/knowledge/upload" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Document Title / File Name</label>
+          <input type="text" name="file_name" class="form-control" placeholder="e.g. Pricing Guide 2026.pdf" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Document Extension Type</label>
+          <select name="file_type" class="form-control" required>
+            <option value="pdf">PDF File</option>
+            <option value="txt">Plain Text (TXT)</option>
+            <option value="docx">Word Document (DOCX)</option>
+            <option value="csv">Comma-separated Values (CSV)</option>
+            <option value="excel">Excel Sheet</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Document Raw Text Content</label>
+          <textarea name="file_content" class="form-control" rows="8" placeholder="Paste the text contents of the document here so the chatbot can crawl it during search matching..." required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('uploadKnowledgeModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Process & Index Document</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,24 @@
+{
+  "workflow": "delete_lead",
+  "trigger": "click",
+  "steps": [
+    {
+      "step": 1,
+      "action": "delete_database",
+      "table": "Leads",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Lead deleted successfully!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

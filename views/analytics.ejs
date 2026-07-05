@@ -1,0 +1,242 @@
+<%- include('partials/header', { title: 'Analytics Dashboard', activePage: 'analytics' }) %>
+<%- include('partials/sidebar') %>
+
+<!-- Script tag to load Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- SECTION A: Date Filter -->
+<div class="card" style="margin-bottom: 1.5rem;">
+  <div class="card-title" style="margin-bottom: 1rem; padding-bottom: 0.5rem;">Filter Report Data</div>
+  <form action="/analytics" method="GET" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+      <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">From Date</label>
+      <input type="date" name="from_date" class="form-control" style="padding: 0.5rem 0.75rem;" value="<%= filters.fromDate %>" required>
+    </div>
+    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+      <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">To Date</label>
+      <input type="date" name="to_date" class="form-control" style="padding: 0.5rem 0.75rem;" value="<%= filters.toDate %>" required>
+    </div>
+    <div style="flex-shrink: 0;">
+      <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.5rem;">Apply Filter</button>
+    </div>
+  </form>
+</div>
+
+<!-- SECTION B: Stats Cards -->
+<div class="grid-stats">
+  <div class="card-stat">
+    <div class="card-stat-title">Conversations</div>
+    <div class="card-stat-value"><%= stats.totalConversations %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">CRM Leads</div>
+    <div class="card-stat-value"><%= stats.totalLeads %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">Bookings Created</div>
+    <div class="card-stat-value"><%= stats.totalBookings %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">Lead Conversion</div>
+    <div class="card-stat-value"><%= stats.conversionRate %>%</div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">AI Auto-responses</div>
+    <div class="card-stat-value"><%= stats.aiResponses %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">Human replies</div>
+    <div class="card-stat-value"><%= stats.humanResponses %></div>
+  </div>
+</div>
+
+<!-- SECTION C: Visual Charts -->
+<div class="card" style="margin-bottom: 2rem;">
+  <div class="card-title">Conversations Over Time</div>
+  <div style="position: relative; height: 300px; width: 100%;">
+    <canvas id="convTimeChart"></canvas>
+  </div>
+</div>
+
+<div class="grid-2col" style="margin-bottom: 2rem;">
+  <div class="card">
+    <div class="card-title">Leads by Status</div>
+    <div style="position: relative; height: 250px; width: 100%;">
+      <canvas id="leadsStatusChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bookings by Type</div>
+    <div style="position: relative; height: 250px; width: 100%;">
+      <canvas id="bookingsTypeChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2col">
+  <!-- SECTION D: Most Asked Topics -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-title">Most Asked Topics (Top 10 customer texts)</div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer Message</th>
+            <th style="width: 80px; text-align: center;">Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (topics.length === 0) { %>
+            <tr>
+              <td colspan="2" style="text-align: center; color: var(--text-light); padding: 1.5rem;">No customer queries recorded yet in history logs.</td>
+            </tr>
+          <% } else { %>
+            <% topics.forEach(topic => { %>
+              <tr>
+                <td><code style="color: var(--primary); font-size: 0.85rem;">"<%= topic.message_text %>"</code></td>
+                <td style="text-align: center;"><strong><%= topic.frequency %></strong></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION E: Plan Usage -->
+  <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <div class="card-title">Plan Usage & Metrics</div>
+      
+      <% if (sub) { %>
+        <div style="margin-bottom: 1.5rem;">
+          <div style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+            Active Billing Level: <span class="badge badge-<%= sub.plan_name %>" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;"><%= sub.plan_name %></span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+            Your account limit permits <strong><%= sub.conversation_limit %></strong> monthly chatbot conversations.
+          </p>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
+            <span>Conversations quota consumed</span>
+            <span><%= sub.conversations_used %> / <%= sub.conversation_limit %> (<%= ((sub.conversations_used / sub.conversation_limit) * 100).toFixed(1) %>%)</span>
+          </div>
+          <div class="progress-bar-container" style="height: 15px;">
+            <div class="progress-bar-fill" style="width: <%= Math.min(100, (sub.conversations_used / sub.conversation_limit) * 100) %>%"></div>
+          </div>
+        </div>
+      <% } else { %>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">No subscription details found.</p>
+      <% } %>
+    </div>
+    
+    <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; text-align: right;">
+      <a href="/settings" class="btn btn-primary" style="width: 100%;">Upgrade Plan Tier</a>
+    </div>
+  </div>
+</div>
+
+<!-- Render Chart.js Configurations -->
+<script>
+  // Chart 1: Conversations Over Time
+  <%
+    const convLabels = conversationChartData = chartData.conversations.map(c => c.date);
+    const convCounts = chartData.conversations.map(c => c.count);
+  %>
+  const convLabels = <%- JSON.stringify(convLabels) %>;
+  const convCounts = <%- JSON.stringify(convCounts) %>;
+  
+  new Chart(document.getElementById('convTimeChart'), {
+    type: 'line',
+    data: {
+      labels: convLabels.length > 0 ? convLabels : ['No Data'],
+      datasets: [{
+        label: 'Conversations',
+        data: convCounts.length > 0 ? convCounts : [0],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        tension: 0.2,
+        fill: true,
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Chart 2: Leads status Bar Chart
+  <%
+    const leadLabels = chartData.leads.map(l => l.status);
+    const leadCounts = chartData.leads.map(l => l.count);
+  %>
+  const leadLabels = <%- JSON.stringify(leadLabels) %>;
+  const leadCounts = <%- JSON.stringify(leadCounts) %>;
+
+  new Chart(document.getElementById('leadsStatusChart'), {
+    type: 'bar',
+    data: {
+      labels: leadLabels.length > 0 ? leadLabels.map(l => l.toUpperCase()) : ['NEW', 'CONTACTED', 'QUALIFIED', 'CONVERTED', 'LOST'],
+      datasets: [{
+        label: 'Count',
+        data: leadCounts.length > 0 ? leadCounts : [0, 0, 0, 0, 0],
+        backgroundColor: [
+          '#e0f2fe', // New
+          '#fef3c7', // Contacted
+          '#dcf8c6', // Qualified
+          '#d1fae5', // Converted
+          '#fee2e2'  // Lost
+        ],
+        borderWidth: 1,
+        borderColor: '#e2e8f0'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+      }
+    }
+  });
+
+  // Chart 3: Bookings type Bar Chart
+  <%
+    const bookLabels = chartData.bookings.map(b => b.booking_type.replace('_', ' '));
+    const bookCounts = chartData.bookings.map(b => b.count);
+  %>
+  const bookLabels = <%- JSON.stringify(bookLabels) %>;
+  const bookCounts = <%- JSON.stringify(bookCounts) %>;
+
+  new Chart(document.getElementById('bookingsTypeChart'), {
+    type: 'bar',
+    data: {
+      labels: bookLabels.length > 0 ? bookLabels.map(b => b.toUpperCase()) : ['CALL', 'MEET', 'ZOOM', 'IN PERSON', 'DEMO', 'VISIT'],
+      datasets: [{
+        label: 'Booking Count',
+        data: bookCounts.length > 0 ? bookCounts : [0],
+        backgroundColor: '#3b82f6',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+      }
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

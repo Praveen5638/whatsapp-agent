@@ -1,0 +1,37 @@
+{
+  "workflow": "update_business",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Businesses",
+      "conditions": {
+        "id": "{{session.business_id}}"
+      },
+      "fields": {
+        "business_name": "{{components.settings_biz_name.value}}",
+        "business_type": "{{components.settings_biz_type.value}}",
+        "phone": "{{components.settings_biz_phone.value}}",
+        "working_hours": "{{components.settings_biz_hours.value}}",
+        "timezone": "{{components.settings_biz_timezone.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "update_session",
+      "session_data": {
+        "business_name": "{{components.settings_biz_name.value}}"
+      }
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Business profile updated successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+<%- include('partials/header', { title: 'Conversational Automation Rules', activePage: 'automation' }) %>
+<%- include('partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Schedule follow-up triggers and automated messages. Define triggers to text clients hours after conversation closings, lead registrations, meeting bookings, or keyword detections.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('addRuleModal')">+ Add Automation Rule</button>
+</div>
+
+<div class="card">
+  <div class="card-title">Configured Rules</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Rule Name</th>
+          <th>Trigger Condition</th>
+          <th>Parameters</th>
+          <th>Message Template</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (rules.length === 0) { %>
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--text-light); padding: 2rem;">No automation rules configured. Click "+ Add Automation Rule" to automate customer communications.</td>
+          </tr>
+        <% } else { %>
+          <% rules.forEach(rule => { %>
+            <tr>
+              <td><strong><%= rule.rule_name %></strong></td>
+              <td><span style="text-transform: capitalize;"><%= rule.trigger_type.replace('_', ' ') %></span></td>
+              <td>
+                <% if (rule.trigger_type === 'keyword') { %>
+                  Keyword: <strong><%= rule.trigger_keyword %></strong>
+                <% } else { %>
+                  Delay: <strong><%= rule.trigger_delay_hours %> hrs</strong>
+                <% } %>
+              </td>
+              <td>
+                <div style="font-size: 0.8rem; color: var(--text-muted); max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<%= rule.message_template %>">
+                  <%= rule.message_template %>
+                </div>
+              </td>
+              <td>
+                <form action="/automation/toggle" method="POST" style="display:inline;">
+                  <input type="hidden" name="rule_id" value="<%= rule.id %>">
+                  <input type="hidden" name="is_active" value="<%= rule.is_active ? '0' : '1' %>">
+                  <% if (rule.is_active) { %>
+                    <button type="submit" class="badge badge-status-converted" style="border:none; cursor:pointer;">Active</button>
+                  <% } else { %>
+                    <button type="submit" class="badge badge-status-lost" style="border:none; cursor:pointer;">Paused</button>
+                  <% } %>
+                </form>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="editAutomationRule('<%= rule.id %>', '<%= rule.rule_name.replace(/'/g, '\\\'') %>', '<%= rule.trigger_type %>', '<%= rule.trigger_delay_hours %>', '<%= rule.trigger_keyword ? rule.trigger_keyword.replace(/'/g, '\\\'') : '' %>', '<%= rule.message_template.replace(/'/g, '\\\'') %>')">Edit</button>
+                  
+                  <form action="/automation/delete" method="POST" onsubmit="return confirm('Permanently delete this automation rule?')" style="display:inline;">
+                    <input type="hidden" name="rule_id" value="<%= rule.id %>">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add Automation Rule -->
+<div class="modal-overlay" id="addRuleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Create Automation Rule</h3>
+      <button class="btn" onclick="closeModal('addRuleModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/automation/add" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Rule Name</label>
+          <input type="text" name="rule_name" class="form-control" placeholder="e.g. 24h Review Follow Up" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Trigger Condition</label>
+          <select name="trigger_type" id="add_rule_trigger" class="form-control" onchange="toggleRuleFields('add')" required>
+            <option value="after_conversation">After Conversation Completes</option>
+            <option value="after_lead">After Lead Registration</option>
+            <option value="after_booking">After Meeting Booking</option>
+            <option value="keyword">On Message Keyword Match</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="add_delay_group">
+          <label class="form-label">Trigger Delay (Hours)</label>
+          <input type="number" name="trigger_delay_hours" class="form-control" placeholder="e.g. 24" min="1">
+        </div>
+
+        <div class="form-group" id="add_keyword_group" style="display: none;">
+          <label class="form-label">Trigger Keyword</label>
+          <input type="text" name="trigger_keyword" class="form-control" placeholder="e.g. discount, offer">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Automated Follow Up Template</label>
+          <textarea name="message_template" class="form-control" rows="4" placeholder="Hi {customer_name}, thank you for contacting us!..." required></textarea>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Supports dynamic variables like <code>{customer_name}</code>.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addRuleModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Rule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Edit Automation Rule -->
+<div class="modal-overlay" id="editRuleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Edit Automation Rule</h3>
+      <button class="btn" onclick="closeModal('editRuleModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/automation/update" method="POST">
+      <input type="hidden" name="rule_id" id="edit_rule_id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Rule Name</label>
+          <input type="text" name="rule_name" id="edit_rule_name" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Trigger Condition</label>
+          <select name="trigger_type" id="edit_rule_trigger" class="form-control" onchange="toggleRuleFields('edit')" required>
+            <option value="after_conversation">After Conversation Completes</option>
+            <option value="after_lead">After Lead Registration</option>
+            <option value="after_booking">After Meeting Booking</option>
+            <option value="keyword">On Message Keyword Match</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="edit_delay_group">
+          <label class="form-label">Trigger Delay (Hours)</label>
+          <input type="number" name="trigger_delay_hours" id="edit_rule_delay" class="form-control" min="1">
+        </div>
+
+        <div class="form-group" id="edit_keyword_group" style="display: none;">
+          <label class="form-label">Trigger Keyword</label>
+          <input type="text" name="trigger_keyword" id="edit_rule_keyword" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Automated Follow Up Template</label>
+          <textarea name="message_template" id="edit_rule_template" class="form-control" rows="4" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editRuleModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Rule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

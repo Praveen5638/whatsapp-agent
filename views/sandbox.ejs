@@ -1,0 +1,134 @@
+<%- include('partials/header', { title: 'AI Simulation Sandbox', activePage: 'sandbox' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <div class="card-title">Test & Validate Your AI Chatbot Responses</div>
+  <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: -1rem; margin-bottom: 1.5rem;">
+    Simulate a customer texting your business WhatsApp number. The system will process queries through your active configs, FAQs, Products, Knowledge base indices, and Payment variables to response-test the bot.
+  </p>
+
+  <!-- Phone list selector or add new contact simulator -->
+  <div style="background-color: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+    <form action="/sandbox" method="GET" style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
+      <label style="font-size: 0.85rem; font-weight: 600; white-space: nowrap;">Selected Test Phone:</label>
+      <select name="phone" class="form-control" style="width: auto; padding: 0.4rem 0.8rem;" onchange="this.form.submit()">
+        <% if (customers.length === 0) { %>
+          <option value="">-- No prior conversations --</option>
+        <% } else { %>
+          <% customers.forEach(c => { %>
+            <option value="<%= c.customer_phone %>" <%= c.customer_phone === selectedPhone ? 'selected' : '' %>><%= c.customer_phone %> (<%= c.customer_name %>)</option>
+          <% }) %>
+        <% } %>
+      </select>
+    </form>
+
+    <!-- Create new simulator chat -->
+    <div style="flex-shrink: 0;">
+      <button class="btn btn-secondary" onclick="openModal('newChatSimulatorModal')" style="padding: 0.4rem 1rem; font-size: 0.8rem;">+ Simulate New Contact</button>
+    </div>
+  </div>
+</div>
+
+<div class="chat-interface" style="height: 500px;">
+  <!-- Contacts Panel -->
+  <div class="chat-sidebar" style="width: 250px;">
+    <div style="padding: 0.75rem 1rem; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-color); text-transform: uppercase;">Simulated Contacts</div>
+    <ul class="chat-list">
+      <% if (customers.length === 0) { %>
+        <li style="padding: 1rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;">No simulated contacts yet.</li>
+      <% } else { %>
+        <% customers.forEach(c => { %>
+          <li class="chat-list-item <%= c.customer_phone === selectedPhone ? 'active' : '' %>">
+            <a href="/sandbox?phone=<%= c.customer_phone %>">
+              <strong style="font-size: 0.85rem;"><%= c.customer_name %></strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);"><%= c.customer_phone %></div>
+            </a>
+          </li>
+        <% }) %>
+      <% } %>
+    </ul>
+  </div>
+
+  <!-- Messages Stream Panel -->
+  <div class="chat-body">
+    <% if (selectedPhone) { %>
+      <div class="chat-header">
+        <div>
+          <strong><%= customers.find(c => c.customer_phone === selectedPhone)?.customer_name || 'Sandbox Customer' %></strong>
+          <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 0.5rem;"><%= selectedPhone %></span>
+        </div>
+        <span class="badge badge-starter">SIMULATOR ACTIVE</span>
+      </div>
+
+      <div class="chat-messages" id="sandboxMessagesContainer">
+        <% if (messages.length === 0) { %>
+          <div style="margin: auto; text-align: center; color: var(--text-light); font-size: 0.85rem;">
+            No messages logged for this contact yet. Send a test message below to start simulation!
+          </div>
+        <% } else { %>
+          <% messages.forEach(msg => { %>
+            <div class="message-bubble <%= msg.message_from %>">
+              <div><%= msg.message_text %></div>
+              <div class="message-meta">
+                <%= new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+                <% if (msg.message_from === 'agent' && msg.is_ai_response) { %> &bull; <span style="color: var(--primary);">AI</span><% } %>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+
+      <!-- Auto scroll chat to bottom -->
+      <script>
+        const chatBox = document.getElementById('sandboxMessagesContainer');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      </script>
+
+      <div class="chat-footer">
+        <form action="/sandbox/send" method="POST" style="display: flex; width: 100%; gap: 0.5rem;">
+          <input type="hidden" name="customer_phone" value="<%= selectedPhone %>">
+          <input type="hidden" name="customer_name" value="<%= customers.find(c => c.customer_phone === selectedPhone)?.customer_name || 'Sandbox Customer' %>">
+          <input type="text" name="message_text" class="form-control" placeholder="Type a message as the customer..." required style="flex-grow: 1;">
+          <button type="submit" class="btn btn-primary" style="padding: 0 1.5rem;">Send Message</button>
+        </form>
+      </div>
+    <% } else { %>
+      <div style="margin: auto; text-align: center; color: var(--text-light); padding: 2rem;">
+        <h4>No Test Sessions Active</h4>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Click the "+ Simulate New Contact" button above to initiate a mock test sequence.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- MODAL: Simulate New Contact -->
+<div class="modal-overlay" id="newChatSimulatorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Simulate New Customer Contact</h3>
+      <button class="btn" onclick="closeModal('newChatSimulatorModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/sandbox/send" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Customer Name</label>
+          <input type="text" name="customer_name" class="form-control" placeholder="e.g. Alice Smith" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="text" name="customer_phone" class="form-control" placeholder="e.g. +91 99999 88888" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Initial Message</label>
+          <input type="text" name="message_text" class="form-control" placeholder="e.g. Hello, what is your fee structure?" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('newChatSimulatorModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Start Simulation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

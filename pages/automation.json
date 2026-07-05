@@ -1,0 +1,126 @@
+{
+  "page": "Automation Engine",
+  "route": "/automation",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_rules_stats",
+      "action": "query_database",
+      "query": "SELECT COUNT(*) as total, SUM(CASE WHEN is_active=1 THEN 1 ELSE 0 END) as active_count FROM Automation_Rules WHERE business_id = {{session.business_id}}",
+      "output_alias": "rules_stats"
+    },
+    {
+      "id": "load_rules_list",
+      "action": "query_database",
+      "query": "SELECT * FROM Automation_Rules WHERE business_id = {{session.business_id}} ORDER BY created_at DESC",
+      "output_alias": "rules_list"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section_a_stats",
+      "type": "stats_grid",
+      "title": "Automation Performance",
+      "items": [
+        { "id": "total_rules", "label": "Total Rules", "value": "{{rules_stats.total || 0}}" },
+        { "id": "active_rules", "label": "Active Rules", "value": "{{rules_stats.active_count || 0}}" }
+      ]
+    },
+    {
+      "id": "section_b_form",
+      "type": "form",
+      "title": "Add Automation Rule",
+      "components": [
+        { "id": "rule_name_input", "type": "input", "label": "Rule Name", "placeholder": "e.g., 1 Hour Follow Up, Welcome Trigger", "required": true },
+        {
+          "id": "trigger_type_input",
+          "type": "select",
+          "label": "Trigger Event",
+          "required": true,
+          "options": [
+            { "label": "After Conversation Completed", "value": "after_conversation" },
+            { "label": "After Lead Captured", "value": "after_lead" },
+            { "label": "After Booking Scheduled", "value": "after_booking" },
+            { "label": "Keyword Inbound Message", "value": "keyword" }
+          ]
+        },
+        {
+          "id": "trigger_delay_input",
+          "type": "input_number",
+          "label": "Send Delay (in Hours)",
+          "placeholder": "e.g., 1, 24, 72",
+          "show_condition": "{{components.trigger_type_input.value != 'keyword'}}"
+        },
+        {
+          "id": "trigger_keyword_input",
+          "type": "input",
+          "label": "Trigger Keyword",
+          "placeholder": "e.g., offer, coupon, register",
+          "show_condition": "{{components.trigger_type_input.value == 'keyword'}}"
+        },
+        {
+          "id": "message_template_input",
+          "type": "textarea",
+          "label": "Message Template",
+          "placeholder": "e.g., Hi {customer_name}, thank you for booking a session with us on {booking_date} at {booking_time}!",
+          "required": true,
+          "hint": "Supported Variables: {customer_name} | {business_name} | {agent_name} | {booking_date} | {booking_time}"
+        },
+        {
+          "id": "is_active_toggle",
+          "type": "toggle",
+          "label": "Rule Status",
+          "default_value": true
+        },
+        {
+          "id": "save_rule_btn",
+          "type": "submit_button",
+          "label": "Save Rule",
+          "action": "trigger_workflow",
+          "workflow_id": "add_automation_rule"
+        }
+      ]
+    },
+    {
+      "id": "section_c_table",
+      "type": "table_view",
+      "title": "Automation Flow Triggers",
+      "datasource": "{{rules_list}}",
+      "columns": [
+        { "key": "rule_name", "label": "Rule Name" },
+        { "key": "trigger_type", "label": "Trigger Event", "format": "uppercase" },
+        { "key": "trigger_delay_hours", "label": "Delay (Hrs)", "placeholder": "Instant (Keyword)" },
+        { "key": "trigger_keyword", "label": "Keyword", "placeholder": "N/A" },
+        { "key": "is_active", "label": "Active Status", "format": "toggle", "workflow_id": "toggle_automation_rule" },
+        { "key": "created_at", "label": "Created At", "format": "datetime" }
+      ],
+      "row_actions": [
+        {
+          "id": "edit_rule",
+          "label": "Edit",
+          "action": "trigger_modal",
+          "modal_fields": [
+            { "id": "edit_rule_name", "type": "input", "label": "Rule Name", "default_value": "{{row.rule_name}}" },
+            { "id": "edit_trigger_delay", "type": "input_number", "label": "Delay (Hours)", "default_value": "{{row.trigger_delay_hours}}" },
+            { "id": "edit_trigger_keyword", "type": "input", "label": "Trigger Keyword", "default_value": "{{row.trigger_keyword}}" },
+            { "id": "edit_message_template", "type": "textarea", "label": "Message Template", "default_value": "{{row.message_template}}" }
+          ],
+          "workflow_id": "update_automation_rule"
+        },
+        {
+          "id": "delete_rule",
+          "label": "Delete",
+          "action": "trigger_workflow",
+          "workflow_id": "delete_automation_rule"
+        }
+      ]
+    }
+  ]
+}

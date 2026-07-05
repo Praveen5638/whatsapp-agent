@@ -1,0 +1,36 @@
+{
+  "page": "Login Page",
+  "route": "/login",
+  "auth_required": false,
+  "components": [
+    {
+      "id": "email_input",
+      "type": "input",
+      "label": "Email Address",
+      "placeholder": "Enter your email",
+      "datatype": "Email",
+      "required": true
+    },
+    {
+      "id": "password_input",
+      "type": "input_password",
+      "label": "Password",
+      "placeholder": "Enter your password",
+      "datatype": "Password",
+      "required": true
+    },
+    {
+      "id": "login_btn",
+      "type": "submit_button",
+      "label": "Login",
+      "action": "trigger_workflow",
+      "workflow_id": "login_workflow"
+    },
+    {
+      "id": "signup_link",
+      "type": "navigation_link",
+      "label": "Don't have an account? Sign Up",
+      "target": "/signup"
+    }
+  ]
+}

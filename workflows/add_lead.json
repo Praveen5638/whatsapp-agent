@@ -1,0 +1,43 @@
+{
+  "workflow": "add_lead",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Leads",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "name": "{{components.name_input.value}}",
+        "phone": "{{components.phone_input.value}}",
+        "email": "{{components.email_input.value}}",
+        "city": "{{components.city_input.value}}",
+        "budget": "{{components.budget_input.value}}",
+        "requirements": "{{components.requirements_input.value}}",
+        "trigger_type": "{{components.trigger_type_input.value}}",
+        "status": "new"
+      }
+    },
+    {
+      "step": 2,
+      "action": "clear_components",
+      "component_ids": [
+        "name_input",
+        "phone_input",
+        "email_input",
+        "city_input",
+        "budget_input",
+        "requirements_input"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Lead added successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

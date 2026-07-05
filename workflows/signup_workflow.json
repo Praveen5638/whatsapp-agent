@@ -1,0 +1,43 @@
+{
+  "workflow": "signup_workflow",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "Users",
+      "conditions": {
+        "email": "{{components.email_input.value}}"
+      },
+      "output_alias": "existing_user"
+    },
+    {
+      "step": 2,
+      "action": "conditional_branch",
+      "condition": "{{existing_user}} != null",
+      "then": [
+        {
+          "action": "show_error",
+          "message": "Email address already registered. Please choose another or login."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "action": "insert_database",
+      "table": "Users",
+      "fields": {
+        "name": "{{components.name_input.value}}",
+        "email": "{{components.email_input.value}}",
+        "password": "{{components.password_input.value}}",
+        "role": "{{components.role_input.value}}",
+        "is_active": true
+      }
+    },
+    {
+      "step": 4,
+      "action": "redirect",
+      "target": "/login"
+    }
+  ]
+}

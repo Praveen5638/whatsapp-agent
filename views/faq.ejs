@@ -1,0 +1,136 @@
+<%- include('partials/header', { title: 'FAQ Builder Manager', activePage: 'faq' }) %>
+<%- include('partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Predefine precise question and answer pairs. When a customer's WhatsApp message matches these questions or specified keywords, the AI replies with the exact answer mapped.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('addFAQModal')">+ Add FAQ Pair</button>
+</div>
+
+<div class="card">
+  <div class="card-title">Predefined Business FAQs</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>Answer Mapping</th>
+          <th>Keywords</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (faqs.length === 0) { %>
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-light); padding: 2rem;">No FAQs configured. Click "+ Add FAQ Pair" to define automatic responses.</td>
+          </tr>
+        <% } else { %>
+          <% faqs.forEach(faq => { %>
+            <tr>
+              <td><strong><%= faq.question %></strong></td>
+              <td><%= faq.answer %></td>
+              <td>
+                <% if (faq.keywords) { %>
+                  <% faq.keywords.split(',').forEach(kw => { %>
+                    <span class="badge" style="background-color: var(--primary-light); color: var(--primary); font-size: 0.7rem; border: 1px solid rgba(59, 130, 246, 0.1);"><%= kw.trim() %></span>
+                  <% }) %>
+                <% } else { %>
+                  <span style="color: var(--text-light); font-size: 0.8rem;">None</span>
+                <% } %>
+              </td>
+              <td>
+                <form action="/faq/toggle" method="POST" style="display: inline;">
+                  <input type="hidden" name="faq_id" value="<%= faq.id %>">
+                  <input type="hidden" name="is_active" value="<%= faq.is_active ? '0' : '1' %>">
+                  <% if (faq.is_active) { %>
+                    <button type="submit" class="badge badge-status-converted" style="border: none; cursor: pointer;">Active</button>
+                  <% } else { %>
+                    <button type="submit" class="badge badge-status-lost" style="border: none; cursor: pointer;">Paused</button>
+                  <% } %>
+                </form>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="editFAQ('<%= faq.id %>', '<%= faq.question.replace(/'/g, '\\\'') %>', '<%= faq.answer.replace(/'/g, '\\\'') %>', '<%= faq.keywords ? faq.keywords.replace(/'/g, '\\\'') : '' %>')">Edit</button>
+                  
+                  <form action="/faq/delete" method="POST" onsubmit="return confirm('Delete this FAQ record permanently?')" style="display:inline;">
+                    <input type="hidden" name="faq_id" value="<%= faq.id %>">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add FAQ Pair -->
+<div class="modal-overlay" id="addFAQModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Add New FAQ Question</h3>
+      <button class="btn" onclick="closeModal('addFAQModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/faq/add" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Question</label>
+          <input type="text" name="question" class="form-control" placeholder="e.g. What is your cancellation policy?" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Predefined Answer Response</label>
+          <textarea name="answer" class="form-control" rows="4" placeholder="Enter the exact reply the chatbot should send back..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matching Keywords (Comma separated)</label>
+          <input type="text" name="keywords" class="form-control" placeholder="e.g. cancel, refund, cancellation">
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">If the customer texts any of these words, the AI triggers this FAQ answer.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addFAQModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save FAQ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Edit FAQ Pair -->
+<div class="modal-overlay" id="editFAQModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Edit FAQ Record</h3>
+      <button class="btn" onclick="closeModal('editFAQModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/faq/update" method="POST">
+      <input type="hidden" name="faq_id" id="edit_faq_id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Question</label>
+          <input type="text" name="question" id="edit_faq_question" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Predefined Answer Response</label>
+          <textarea name="answer" id="edit_faq_answer" class="form-control" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matching Keywords (Comma separated)</label>
+          <input type="text" name="keywords" id="edit_faq_keywords" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editFAQModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update FAQ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

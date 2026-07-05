@@ -1,0 +1,58 @@
+{
+  "workflow": "add_booking",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Bookings",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "lead_id": "{{components.lead_id_input.value}}",
+        "customer_name": "{{components.customer_name_input.value}}",
+        "customer_phone": "{{components.customer_phone_input.value}}",
+        "customer_email": "{{components.customer_email_input.value}}",
+        "booking_type": "{{components.booking_type_input.value}}",
+        "booking_date": "{{components.booking_date_input.value}}",
+        "booking_time": "{{components.booking_time_input.value}}",
+        "status": "pending",
+        "notes": "{{components.notes_input.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "insert_database",
+      "table": "Conversations",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "customer_phone": "{{components.customer_phone_input.value}}",
+        "customer_name": "{{components.customer_name_input.value}}",
+        "message_from": "agent",
+        "message_text": "Your appointment has been booked for {{components.booking_date_input.value}} at {{components.booking_time_input.value}}. Type: {{components.booking_type_input.value}}",
+        "message_type": "text",
+        "is_ai_response": true
+      }
+    },
+    {
+      "step": 3,
+      "action": "clear_components",
+      "component_ids": [
+        "customer_name_input",
+        "customer_phone_input",
+        "customer_email_input",
+        "booking_date_input",
+        "booking_time_input",
+        "notes_input"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "show_success",
+      "message": "Appointment scheduled successfully!"
+    },
+    {
+      "step": 5,
+      "action": "refresh_data"
+    }
+  ]
+}

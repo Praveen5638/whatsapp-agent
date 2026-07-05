@@ -1,0 +1,168 @@
+<%- include('partials/header', { title: 'Platform Admin Dashboard', activePage: 'admin' }) %>
+<%- include('partials/sidebar') %>
+
+<div class="grid-stats">
+  <div class="card-stat">
+    <div class="card-stat-title">Total Businesses</div>
+    <div class="card-stat-value"><%= stats.totalBusinesses %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">Active Subscriptions</div>
+    <div class="card-stat-value"><%= stats.activeSubs %></div>
+  </div>
+  <div class="card-stat">
+    <div class="card-stat-title">Total Users</div>
+    <div class="card-stat-value"><%= stats.totalUsers %></div>
+  </div>
+</div>
+
+<!-- SECTION D: Platform Analytics -->
+<div class="card">
+  <div class="card-title">Platform Analytics Summary</div>
+  <div class="grid-stats" style="margin-bottom: 0;">
+    <div class="card-stat" style="background-color: var(--primary-light); border: 1px solid rgba(59, 130, 246, 0.1);">
+      <div class="card-stat-title" style="color: var(--primary);">Total Conversations</div>
+      <div class="card-stat-value" style="color: var(--primary); font-size: 1.5rem;"><%= stats.totalConversations %></div>
+    </div>
+    <div class="card-stat" style="background-color: var(--success-light); border: 1px solid rgba(16, 185, 129, 0.1);">
+      <div class="card-stat-title" style="color: var(--success-hover);">Total Leads Collected</div>
+      <div class="card-stat-value" style="color: var(--success-hover); font-size: 1.5rem;"><%= stats.totalLeads %></div>
+    </div>
+    <div class="card-stat" style="background-color: var(--warning-light); border: 1px solid rgba(245, 158, 11, 0.1);">
+      <div class="card-stat-title" style="color: #b45309;">Total Bookings Created</div>
+      <div class="card-stat-value" style="color: #b45309; font-size: 1.5rem;"><%= stats.totalBookings %></div>
+    </div>
+    <div class="card-stat" style="background-color: #fafafa;">
+      <div class="card-stat-title">Most Active Workspace</div>
+      <div class="card-stat-value" style="font-size: 0.95rem; font-weight: 600; margin-top: 0.5rem;"><%= stats.mostActiveBusiness %></div>
+    </div>
+  </div>
+  
+  <div style="margin-top: 1.5rem;">
+    <h4 style="margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">Businesses count by Subscription Tiers:</h4>
+    <div style="display: flex; gap: 1rem;">
+      <% planStats.forEach(p => { %>
+        <span class="badge badge-<%= p.plan %>" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;"><%= p.plan %>: <%= p.count %></span>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION B: Businesses Table -->
+<div class="card">
+  <div class="card-title">Registered Businesses</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Business Name</th>
+          <th>Type</th>
+          <th>Plan</th>
+          <th>Owner Details</th>
+          <th>Status</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% businesses.forEach(biz => { %>
+          <tr>
+            <td><strong><%= biz.business_name %></strong></td>
+            <td><span style="text-transform: capitalize;"><%= biz.business_type %></span></td>
+            <td><span class="badge badge-<%= biz.plan %>"><%= biz.plan %></span></td>
+            <td><%= biz.email %><br><small><%= biz.phone %></small></td>
+            <td>
+              <% if (biz.is_active) { %>
+                <span class="badge badge-status-qualified">Active</span>
+              <% } else { %>
+                <span class="badge badge-status-lost">Suspended</span>
+              <% } %>
+            </td>
+            <td><%= new Date(biz.created_at).toLocaleDateString() %></td>
+            <td>
+              <div style="display: flex; gap: 0.5rem;">
+                <!-- Edit Plan Form -->
+                <form action="/admin/business/edit-plan" method="POST" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                  <input type="hidden" name="business_id" value="<%= biz.id %>">
+                  <select name="plan" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;" onchange="this.form.submit()">
+                    <option value="starter" <%= biz.plan === 'starter' ? 'selected' : '' %>>Starter</option>
+                    <option value="professional" <%= biz.plan === 'professional' ? 'selected' : '' %>>Professional</option>
+                    <option value="business" <%= biz.plan === 'business' ? 'selected' : '' %>>Business</option>
+                  </select>
+                </form>
+                
+                <!-- Suspend / Activate Form -->
+                <form action="/admin/business/suspend" method="POST" style="display: inline;">
+                  <input type="hidden" name="business_id" value="<%= biz.id %>">
+                  <input type="hidden" name="is_active" value="<%= biz.is_active ? '0' : '1' %>">
+                  <% if (biz.is_active) { %>
+                    <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Suspend</button>
+                  <% } else { %>
+                    <button type="submit" class="btn btn-success" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Activate</button>
+                  <% } %>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION C: Subscriptions Table -->
+<div class="card">
+  <div class="card-title">Billing Subscriptions</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Plan Tier</th>
+          <th>Status</th>
+          <th>Usage Limit</th>
+          <th>Period</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% subscriptions.forEach(sub => { %>
+          <tr>
+            <td><strong><%= sub.business_name %></strong></td>
+            <td><span class="badge badge-<%= sub.plan_name %>"><%= sub.plan_name %></span></td>
+            <td>
+              <% if (sub.status === 'active') { %>
+                <span class="badge badge-status-converted">Active</span>
+              <% } else { %>
+                <span class="badge badge-status-lost"><%= sub.status %></span>
+              <% } %>
+            </td>
+            <td>
+              <div style="font-size: 0.8rem;">
+                <strong><%= sub.conversations_used %></strong> / <%= sub.conversation_limit %> chats
+              </div>
+              <div class="progress-bar-container" style="width: 150px;">
+                <div class="progress-bar-fill" style="width: <%= Math.min(100, (sub.conversations_used / sub.conversation_limit) * 100) %>%"></div>
+              </div>
+            </td>
+            <td>
+              <small>Start: <%= new Date(sub.start_date).toLocaleDateString() %><br>End: <%= new Date(sub.end_date).toLocaleDateString() %></small>
+            </td>
+            <td>
+              <% if (sub.status === 'active') { %>
+                <form action="/admin/subscription/cancel" method="POST" onsubmit="return confirm('Cancel this subscription?')" style="display:inline;">
+                  <input type="hidden" name="subscription_id" value="<%= sub.id %>">
+                  <button type="submit" class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; color: var(--danger);">Cancel</button>
+                </form>
+              <% } else { %>
+                -
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

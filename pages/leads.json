@@ -1,0 +1,122 @@
+{
+  "page": "Leads Manager",
+  "route": "/leads",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loaders": [
+    {
+      "id": "load_leads_stats",
+      "action": "query_database",
+      "query": "SELECT COUNT(*) as total, SUM(CASE WHEN status='new' THEN 1 ELSE 0 END) as new_count, SUM(CASE WHEN status='converted' THEN 1 ELSE 0 END) as converted_count FROM Leads WHERE business_id = {{session.business_id}}",
+      "output_alias": "leads_stats"
+    },
+    {
+      "id": "load_leads_list",
+      "action": "query_database",
+      "query": "SELECT * FROM Leads WHERE business_id = {{session.business_id}} AND ('{{filters.status_filter || 'all'}}' = 'all' OR status = '{{filters.status_filter}}') ORDER BY created_at DESC",
+      "output_alias": "leads_list"
+    }
+  ],
+  "sections": [
+    {
+      "id": "section_a_stats",
+      "type": "stats_grid",
+      "title": "Lead Funnel Stats",
+      "items": [
+        { "id": "total_leads", "label": "Total Leads", "value": "{{leads_stats.total || 0}}" },
+        { "id": "new_leads", "label": "New Leads", "value": "{{leads_stats.new_count || 0}}" },
+        { "id": "converted_leads", "label": "Converted Leads", "value": "{{leads_stats.converted_count || 0}}" }
+      ]
+    },
+    {
+      "id": "section_b_form",
+      "type": "form",
+      "title": "Add New Lead",
+      "components": [
+        { "id": "name_input", "type": "input", "label": "Lead Name", "placeholder": "Enter customer name" },
+        { "id": "phone_input", "type": "input", "label": "Phone Number", "placeholder": "e.g., +1234567890" },
+        { "id": "email_input", "type": "input", "label": "Email Address", "placeholder": "e.g., customer@example.com" },
+        { "id": "city_input", "type": "input", "label": "City", "placeholder": "e.g., New York" },
+        { "id": "budget_input", "type": "input", "label": "Budget Details", "placeholder": "e.g., $1000/mo" },
+        { "id": "requirements_input", "type": "textarea", "label": "Requirements / Notes", "placeholder": "Describe what the customer is looking for..." },
+        {
+          "id": "trigger_type_input",
+          "type": "select",
+          "label": "Lead Source / Trigger Type",
+          "required": true,
+          "options": [
+            { "label": "Keyword", "value": "keyword" },
+            { "label": "Booking", "value": "booking" },
+            { "label": "Order", "value": "order" },
+            { "label": "Enquiry", "value": "enquiry" },
+            { "label": "Demo", "value": "demo" }
+          ]
+        },
+        {
+          "id": "add_lead_btn",
+          "type": "submit_button",
+          "label": "Add Lead",
+          "action": "trigger_workflow",
+          "workflow_id": "add_lead"
+        }
+      ]
+    },
+    {
+      "id": "section_c_table",
+      "type": "table_view",
+      "title": "Leads Directory",
+      "datasource": "{{leads_list}}",
+      "filters": [
+        {
+          "id": "status_filter",
+          "type": "select",
+          "label": "Filter by Status",
+          "default_value": "all",
+          "options": [
+            { "label": "All Statuses", "value": "all" },
+            { "label": "New", "value": "new" },
+            { "label": "Contacted", "value": "contacted" },
+            { "label": "Qualified", "value": "qualified" },
+            { "label": "Converted", "value": "converted" },
+            { "label": "Lost", "value": "lost" }
+          ],
+          "action": "refresh_data"
+        }
+      ],
+      "columns": [
+        { "key": "name", "label": "Name", "placeholder": "Anonymous" },
+        { "key": "phone", "label": "Phone" },
+        { "key": "email", "label": "Email", "placeholder": "N/A" },
+        { "key": "trigger_type", "label": "Source", "format": "uppercase" },
+        {
+          "key": "status",
+          "label": "Status",
+          "format": "select",
+          "options": [
+            { "label": "New", "value": "new" },
+            { "label": "Contacted", "value": "contacted" },
+            { "label": "Qualified", "value": "qualified" },
+            { "label": "Converted", "value": "converted" },
+            { "label": "Lost", "value": "lost" }
+          ],
+          "workflow_id": "update_lead_status"
+        },
+        { "key": "created_at", "label": "Created At", "format": "datetime" }
+      ],
+      "row_actions": [
+        {
+          "id": "delete_lead",
+          "label": "Delete",
+          "action": "trigger_workflow",
+          "workflow_id": "delete_lead"
+        }
+      ]
+    }
+  ]
+}

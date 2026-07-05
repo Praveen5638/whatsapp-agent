@@ -1,0 +1,185 @@
+<%- include('partials/header', { title: 'Appointments & Bookings Scheduler', activePage: 'bookings' }) %>
+<%- include('partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      View and schedule calls, Google Meets, site visits, or sessions. The chatbot creates these records automatically when a booking sequence completes successfully.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('addBookingModal')">+ Register Booking</button>
+</div>
+
+<div class="card">
+  <div class="card-title">Scheduled Bookings</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Info</th>
+          <th>Lead Reference</th>
+          <th>Appointment Type</th>
+          <th>Date & Time</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (bookings.length === 0) { %>
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-light); padding: 2rem;">No bookings scheduled. Click "+ Register Booking" to add calendar appointments manually.</td>
+          </tr>
+        <% } else { %>
+          <% bookings.forEach(book => { %>
+            <tr>
+              <td>
+                <strong><%= book.customer_name %></strong><br>
+                <small>📞 <%= book.customer_phone %> <%= book.customer_email ? '| ' + book.customer_email : '' %></small>
+              </td>
+              <td>
+                <% if (book.lead_name) { %>
+                  <span style="font-weight: 500; font-size: 0.85rem;"><%= book.lead_name %></span>
+                <% } else { %>
+                  <span style="color: var(--text-light); font-size: 0.8rem;">General Contact</span>
+                <% } %>
+              </td>
+              <td>
+                <span class="badge" style="background-color: #f1f5f9; color: var(--text-main); font-weight: 600; text-transform: uppercase;">
+                  <%= book.booking_type.replace('_', ' ') %>
+                </span>
+              </td>
+              <td>
+                <strong><%= new Date(book.booking_date).toLocaleDateString() %></strong> at <strong><%= book.booking_time %></strong>
+              </td>
+              <td>
+                <% if (book.status === 'confirmed') { %>
+                  <span class="badge badge-status-converted">Confirmed</span>
+                <% } else if (book.status === 'completed') { %>
+                  <span class="badge badge-status-qualified">Completed</span>
+                <% } else if (book.status === 'cancelled') { %>
+                  <span class="badge badge-status-lost">Cancelled</span>
+                <% } else { %>
+                  <span class="badge badge-status-contacted">Pending</span>
+                <% } %>
+              </td>
+              <td><span style="font-size: 0.8rem; color: var(--text-muted);"><%= book.notes %></span></td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="changeBookingStatus('<%= book.id %>', '<%= book.status %>')">Status</button>
+                  
+                  <form action="/bookings/delete" method="POST" onsubmit="return confirm('Permanently delete this booking record?')" style="display:inline;">
+                    <input type="hidden" name="booking_id" value="<%= book.id %>">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Register Booking -->
+<div class="modal-overlay" id="addBookingModal">
+  <div class="modal" style="max-width: 550px;">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Register New Booking</h3>
+      <button class="btn" onclick="closeModal('addBookingModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/bookings/add" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Link to Lead (Optional)</label>
+          <select name="lead_id" class="form-control">
+            <option value="">-- No Link --</option>
+            <% leads.forEach(lead => { %>
+              <option value="<%= lead.id %>"><%= lead.name %> (<%= lead.id %>)</option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Customer Name</label>
+            <input type="text" name="customer_name" class="form-control" placeholder="Alice Smith" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="customer_phone" class="form-control" placeholder="+91 99999..." required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="customer_email" class="form-control" placeholder="alice@acme.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Appointment Type</label>
+            <select name="booking_type" class="form-control" required>
+              <option value="phone_call">Phone Call</option>
+              <option value="google_meet">Google Meet</option>
+              <option value="zoom">Zoom Call</option>
+              <option value="in_person">In-Person Meeting</option>
+              <option value="demo">Demo Session</option>
+              <option value="site_visit">Site Visit</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Appointment Date</label>
+            <input type="date" name="booking_date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time Slot</label>
+            <input type="text" name="booking_time" class="form-control" placeholder="e.g. 11:30 AM" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Additional Instructions / Notes</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Needs pricing documents."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addBookingModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Update Booking Status -->
+<div class="modal-overlay" id="updateBookingStatusModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Update Booking Status</h3>
+      <button class="btn" onclick="closeModal('updateBookingStatusModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/bookings/update-status" method="POST">
+      <input type="hidden" name="booking_id" id="status_booking_id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Select Meeting Status</label>
+          <select name="status" id="status_booking_select" class="form-control">
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('updateBookingStatusModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Status</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

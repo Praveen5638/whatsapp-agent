@@ -1,0 +1,72 @@
+{
+  "workflow": "login_workflow",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "Users",
+      "conditions": {
+        "email": "{{components.email_input.value}}",
+        "password": "{{components.password_input.value}}",
+        "is_active": true
+      },
+      "output_alias": "user_record"
+    },
+    {
+      "step": 2,
+      "action": "conditional_branch",
+      "condition": "{{user_record}} == null",
+      "then": [
+        {
+          "action": "show_error",
+          "message": "Invalid email or password. Please try again."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "action": "start_session",
+      "session_data": {
+        "user_id": "{{user_record.id}}",
+        "name": "{{user_record.name}}",
+        "email": "{{user_record.email}}",
+        "role": "{{user_record.role}}",
+        "business_id": "{{user_record.business_id}}"
+      }
+    },
+    {
+      "step": 4,
+      "action": "conditional_branch",
+      "condition": "{{user_record.role}} == 'super_admin'",
+      "then": [
+        {
+          "action": "redirect",
+          "target": "/admin"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "action": "conditional_branch",
+      "condition": "{{user_record.role}} == 'business_owner' && {{user_record.business_id}} == null",
+      "then": [
+        {
+          "action": "redirect",
+          "target": "/onboarding"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "action": "conditional_branch",
+      "condition": "{{user_record.role}} == 'business_owner' && {{user_record.business_id}} != null",
+      "then": [
+        {
+          "action": "redirect",
+          "target": "/dashboard"
+        }
+      ]
+    }
+  ]
+}

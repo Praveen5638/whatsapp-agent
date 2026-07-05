@@ -1,0 +1,96 @@
+{
+  "page": "Knowledge Base",
+  "route": "/knowledge",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "on_unauthorized": {
+      "action": "redirect",
+      "target": "/login"
+    }
+  },
+  "data_loader": {
+    "id": "load_knowledge",
+    "action": "query_database",
+    "table": "Knowledge_Files",
+    "conditions": {
+      "business_id": "{{session.business_id}}"
+    },
+    "order_by": "uploaded_at DESC",
+    "output_alias": "files_list"
+  },
+  "sections": [
+    {
+      "id": "section_a_upload",
+      "type": "form",
+      "title": "Upload & Index Knowledge Document",
+      "components": [
+        {
+          "id": "file_name_input",
+          "type": "input",
+          "label": "Document Name",
+          "placeholder": "e.g., pricing_guide_v2.txt",
+          "datatype": "Text",
+          "required": true
+        },
+        {
+          "id": "file_type_input",
+          "type": "select",
+          "label": "Document Type",
+          "required": true,
+          "options": [
+            { "label": "PDF (.pdf)", "value": "pdf" },
+            { "label": "Word (.docx)", "value": "docx" },
+            { "label": "Text (.txt)", "value": "txt" },
+            { "label": "CSV (.csv)", "value": "csv" },
+            { "label": "Excel (.excel)", "value": "excel" }
+          ]
+        },
+        {
+          "id": "file_content_input",
+          "type": "textarea",
+          "label": "Extracted Document Content / Raw Text",
+          "placeholder": "Paste raw text content of the document here to index...",
+          "required": true
+        },
+        {
+          "id": "upload_btn",
+          "type": "submit_button",
+          "label": "Upload & Index",
+          "action": "trigger_workflow",
+          "workflow_id": "upload_knowledge_file"
+        }
+      ]
+    },
+    {
+      "id": "section_b_list",
+      "type": "table_view",
+      "title": "Uploaded Documents",
+      "datasource": "{{files_list}}",
+      "columns": [
+        { "key": "file_name", "label": "File Name" },
+        { "key": "file_type", "label": "Format", "format": "uppercase" },
+        {
+          "key": "status",
+          "label": "Indexing Status",
+          "format": "badge",
+          "options": {
+            "uploading": { "text": "Uploading", "style": "warning" },
+            "indexing": { "text": "Indexing", "style": "warning" },
+            "indexed": { "text": "Indexed", "style": "success" },
+            "failed": { "text": "Failed", "style": "danger" }
+          }
+        },
+        { "key": "uploaded_at", "label": "Upload Date", "format": "datetime" }
+      ],
+      "row_actions": [
+        {
+          "id": "delete_file",
+          "label": "Delete",
+          "action": "trigger_workflow",
+          "workflow_id": "delete_knowledge_file"
+        }
+      ]
+    }
+  ]
+}

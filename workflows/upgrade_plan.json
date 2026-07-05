@@ -1,0 +1,55 @@
+{
+  "workflow": "upgrade_plan",
+  "trigger": "click",
+  "parameters": {
+    "target_plan": "Text"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Businesses",
+      "conditions": {
+        "id": "{{session.business_id}}"
+      },
+      "fields": {
+        "plan": "{{target_plan}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "evaluate_expression",
+      "expression": "{{target_plan}} === 'professional' ? 2000 : 99999",
+      "output_alias": "new_limit"
+    },
+    {
+      "step": 3,
+      "action": "update_database",
+      "table": "Subscriptions",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "status": "active"
+      },
+      "fields": {
+        "plan_name": "{{target_plan}}",
+        "conversation_limit": "{{new_limit}}"
+      }
+    },
+    {
+      "step": 4,
+      "action": "update_session",
+      "session_data": {
+        "plan": "{{target_plan}}"
+      }
+    },
+    {
+      "step": 5,
+      "action": "show_success",
+      "message": "Plan upgraded successfully!"
+    },
+    {
+      "step": 6,
+      "action": "refresh_data"
+    }
+  ]
+}

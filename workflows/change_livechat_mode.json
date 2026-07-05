@@ -1,0 +1,23 @@
+{
+  "workflow": "change_livechat_mode",
+  "trigger": "change",
+  "steps": [
+    {
+      "step": 1,
+      "action": "update_database",
+      "table": "Live_Chat_Sessions",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "customer_phone": "{{state.selected_phone || active_sessions[0].customer_phone}}",
+        "status": "active"
+      },
+      "fields": {
+        "mode": "{{components.mode_selector.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "refresh_data"
+    }
+  ]
+}

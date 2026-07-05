@@ -1,0 +1,79 @@
+{
+  "page": "Onboarding Page",
+  "route": "/onboarding",
+  "auth_required": true,
+  "access_rules": {
+    "role": "business_owner",
+    "business_id": "NULL"
+  },
+  "components": [
+    {
+      "id": "business_name_input",
+      "type": "input",
+      "label": "Business Name",
+      "placeholder": "e.g., Grand Hotel, Peak Fitness",
+      "datatype": "Text",
+      "required": true
+    },
+    {
+      "id": "business_type_input",
+      "type": "select",
+      "label": "Business Type",
+      "required": true,
+      "options": [
+        { "label": "Coaching", "value": "coaching" },
+        { "label": "Hotel", "value": "hotel" },
+        { "label": "Restaurant", "value": "restaurant" },
+        { "label": "Gym", "value": "gym" },
+        { "label": "Clinic", "value": "clinic" },
+        { "label": "Salon", "value": "salon" },
+        { "label": "Real Estate", "value": "real_estate" },
+        { "label": "E-commerce", "value": "ecommerce" },
+        { "label": "Other", "value": "other" }
+      ]
+    },
+    {
+      "id": "phone_input",
+      "type": "input_phone",
+      "label": "Phone Number",
+      "placeholder": "Enter contact phone",
+      "datatype": "Phone",
+      "required": true
+    },
+    {
+      "id": "email_input",
+      "type": "input",
+      "label": "Business Email",
+      "placeholder": "Enter business email",
+      "datatype": "Email",
+      "required": true
+    },
+    {
+      "id": "working_hours_input",
+      "type": "input",
+      "label": "Working Hours",
+      "placeholder": "e.g., 9 AM - 6 PM",
+      "datatype": "Text",
+      "required": true
+    },
+    {
+      "id": "timezone_input",
+      "type": "select",
+      "label": "Timezone",
+      "required": true,
+      "options": [
+        { "label": "IST", "value": "IST" },
+        { "label": "UTC", "value": "UTC" },
+        { "label": "EST", "value": "EST" },
+        { "label": "PST", "value": "PST" }
+      ]
+    },
+    {
+      "id": "onboarding_submit_btn",
+      "type": "submit_button",
+      "label": "Complete Setup",
+      "action": "trigger_workflow",
+      "workflow_id": "onboarding_workflow"
+    }
+  ]
+}

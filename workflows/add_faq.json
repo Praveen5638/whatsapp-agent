@@ -1,0 +1,36 @@
+{
+  "workflow": "add_faq",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "FAQs",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "question": "{{components.question_input.value}}",
+        "answer": "{{components.answer_input.value}}",
+        "keywords": "{{components.keywords_input.value}}",
+        "is_active": true
+      }
+    },
+    {
+      "step": 2,
+      "action": "clear_components",
+      "component_ids": [
+        "question_input",
+        "answer_input",
+        "keywords_input"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "FAQ added successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

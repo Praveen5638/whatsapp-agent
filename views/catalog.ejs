@@ -1,0 +1,175 @@
+<%- include('partials/header', { title: 'Product & Service Catalog', activePage: 'catalog' }) %>
+<%- include('partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Manage your products, services, or pricing catalog here. The AI chatbot automatically accesses these listings to pitch services, prices, and check product availability.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('addProductModal')">+ Add Product/Service</button>
+</div>
+
+<div class="card">
+  <div class="card-title">Inventory Items & Services</div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Product / Service Name</th>
+          <th>Description</th>
+          <th>Price</th>
+          <th>Category</th>
+          <th>Availability</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (products.length === 0) { %>
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-light); padding: 2rem;">No items listed in catalog. Click "+ Add Product/Service" to populate catalog inventory.</td>
+          </tr>
+        <% } else { %>
+          <% products.forEach(prod => { %>
+            <tr>
+              <td>
+                <% if (prod.image_url) { %>
+                  <img src="<%= prod.image_url %>" alt="prod" style="width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--border-color);">
+                <% } else { %>
+                  <div style="width: 40px; height: 40px; border-radius: var(--radius-sm); background-color: var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1rem;">📦</div>
+                <% } %>
+              </td>
+              <td><strong><%= prod.product_name %></strong></td>
+              <td><span style="font-size: 0.85rem; color: var(--text-muted);"><%= prod.description %></span></td>
+              <td><strong>₹<%= prod.price %></strong></td>
+              <td><span class="badge" style="background-color: var(--primary-light); color: var(--primary); text-transform: capitalize;"><%= prod.category %></span></td>
+              <td>
+                <% if (prod.availability === 'available') { %>
+                  <span class="badge badge-status-converted">Available</span>
+                <% } else if (prod.availability === 'out_of_stock') { %>
+                  <span class="badge badge-status-lost">Out of Stock</span>
+                <% } else { %>
+                  <span class="badge badge-status-contacted">Coming Soon</span>
+                <% } %>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="editProduct('<%= prod.id %>', '<%= prod.product_name.replace(/'/g, '\\\'') %>', '<%= prod.description ? prod.description.replace(/'/g, '\\\'') : '' %>', '<%= prod.price %>', '<%= prod.category ? prod.category.replace(/'/g, '\\\'') : '' %>', '<%= prod.image_url ? prod.image_url.replace(/'/g, '\\\'') : '' %>', '<%= prod.availability %>')">Edit</button>
+                  
+                  <form action="/catalog/delete" method="POST" onsubmit="return confirm('Permanently delete this product from the inventory catalog?')" style="display:inline;">
+                    <input type="hidden" name="product_id" value="<%= prod.id %>">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add Product -->
+<div class="modal-overlay" id="addProductModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Add Product or Service</h3>
+      <button class="btn" onclick="closeModal('addProductModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/catalog/add" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" name="product_name" class="form-control" placeholder="e.g. Deluxe Room, Yoga Package" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Enter service description or product details..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price (INR)</label>
+            <input type="number" step="0.01" name="price" class="form-control" placeholder="e.g. 1500.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" name="category" class="form-control" placeholder="e.g. Rooms, Packages">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Image URL</label>
+            <input type="text" name="image_url" class="form-control" placeholder="https://image-link.com/img.jpg">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Availability</label>
+            <select name="availability" class="form-control">
+              <option value="available">Available</option>
+              <option value="out_of_stock">Out of Stock</option>
+              <option value="coming_soon">Coming Soon</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addProductModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Edit Product -->
+<div class="modal-overlay" id="editProductModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Edit Product Details</h3>
+      <button class="btn" onclick="closeModal('editProductModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    </div>
+    <form action="/catalog/update" method="POST">
+      <input type="hidden" name="product_id" id="edit_prod_id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" name="product_name" id="edit_prod_name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" id="edit_prod_desc" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price (INR)</label>
+            <input type="number" step="0.01" name="price" id="edit_prod_price" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" name="category" id="edit_prod_category" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Image URL</label>
+            <input type="text" name="image_url" id="edit_prod_image_url" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Availability</label>
+            <select name="availability" id="edit_prod_availability" class="form-control">
+              <option value="available">Available</option>
+              <option value="out_of_stock">Out of Stock</option>
+              <option value="coming_soon">Coming Soon</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editProductModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

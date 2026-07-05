@@ -1,0 +1,69 @@
+{
+  "workflow": "follow_up_scheduler",
+  "trigger": "event",
+  "parameters": {
+    "trigger_event": "Text",
+    "customer_phone": "Text",
+    "customer_name": "Text",
+    "booking_date": "Text",
+    "booking_time": "Text"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "query_database",
+      "table": "Automation_Rules",
+      "conditions": {
+        "business_id": "{{session.business_id}}",
+        "trigger_type": "{{trigger_event}}",
+        "is_active": 1
+      },
+      "output_alias": "matching_rules"
+    },
+    {
+      "step": 2,
+      "action": "query_database",
+      "table": "Businesses",
+      "conditions": {
+        "id": "{{session.business_id}}"
+      },
+      "output_alias": "biz_details"
+    },
+    {
+      "step": 3,
+      "action": "query_database",
+      "table": "AI_Agents",
+      "conditions": {
+        "business_id": "{{session.business_id}}"
+      },
+      "output_alias": "agent_details"
+    },
+    {
+      "step": 4,
+      "action": "loop_records",
+      "datasource": "{{matching_rules}}",
+      "iterator": "rule",
+      "steps": [
+        {
+          "action": "evaluate_expression",
+          "expression": "(() => { let template = '{{rule.message_template}}'; template = template.replace(/{customer_name}/g, '{{customer_name || \\'Customer\\'}}'); template = template.replace(/{business_name}/g, '{{biz_details.business_name || \\'our business\\'}}'); template = template.replace(/{agent_name}/g, '{{agent_details.agent_name || \\'AI Assistant\\'}}'); template = template.replace(/{booking_date}/g, '{{booking_date || \\'N/A\\'}}'); template = template.replace(/{booking_time}/g, '{{booking_time || \\'N/A\\'}}'); return template; })()",
+          "output_alias": "resolved_message"
+        },
+        {
+          "action": "insert_database",
+          "table": "Conversations",
+          "fields": {
+            "business_id": "{{session.business_id}}",
+            "customer_phone": "{{customer_phone}}",
+            "customer_name": "{{customer_name}}",
+            "message_from": "agent",
+            "message_text": "{{resolved_message}}",
+            "message_type": "text",
+            "is_ai_response": true,
+            "created_at": "DATE_ADD(CURRENT_TIMESTAMP, {{rule.trigger_delay_hours || 0}}, 'HOUR')"
+          }
+        }
+      ]
+    }
+  ]
+}

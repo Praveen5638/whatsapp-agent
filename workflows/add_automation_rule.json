@@ -1,0 +1,39 @@
+{
+  "workflow": "add_automation_rule",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Automation_Rules",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "rule_name": "{{components.rule_name_input.value}}",
+        "trigger_type": "{{components.trigger_type_input.value}}",
+        "trigger_delay_hours": "{{components.trigger_delay_input.value}}",
+        "trigger_keyword": "{{components.trigger_keyword_input.value}}",
+        "message_template": "{{components.message_template_input.value}}",
+        "is_active": "{{components.is_active_toggle.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "clear_components",
+      "component_ids": [
+        "rule_name_input",
+        "trigger_delay_input",
+        "trigger_keyword_input",
+        "message_template_input"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Automation rule saved successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}

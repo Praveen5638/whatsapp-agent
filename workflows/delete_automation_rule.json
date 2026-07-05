@@ -1,0 +1,24 @@
+{
+  "workflow": "delete_automation_rule",
+  "trigger": "click",
+  "steps": [
+    {
+      "step": 1,
+      "action": "delete_database",
+      "table": "Automation_Rules",
+      "conditions": {
+        "id": "{{row.id}}",
+        "business_id": "{{session.business_id}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "show_success",
+      "message": "Automation rule deleted!"
+    },
+    {
+      "step": 3,
+      "action": "refresh_data"
+    }
+  ]
+}

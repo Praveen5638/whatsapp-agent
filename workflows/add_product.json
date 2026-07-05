@@ -1,0 +1,40 @@
+{
+  "workflow": "add_product",
+  "trigger": "submit",
+  "steps": [
+    {
+      "step": 1,
+      "action": "insert_database",
+      "table": "Products",
+      "fields": {
+        "business_id": "{{session.business_id}}",
+        "product_name": "{{components.product_name_input.value}}",
+        "description": "{{components.description_input.value}}",
+        "price": "{{components.price_input.value}}",
+        "category": "{{components.category_input.value}}",
+        "image_url": "{{components.image_url_input.value}}",
+        "availability": "{{components.availability_input.value}}"
+      }
+    },
+    {
+      "step": 2,
+      "action": "clear_components",
+      "component_ids": [
+        "product_name_input",
+        "description_input",
+        "price_input",
+        "category_input",
+        "image_url_input"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "show_success",
+      "message": "Product added to catalog successfully!"
+    },
+    {
+      "step": 4,
+      "action": "refresh_data"
+    }
+  ]
+}
